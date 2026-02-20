@@ -38,8 +38,8 @@
 #   T-CODEX-012: auto-recovery task_assignedは重複投入しない
 #   T-SHOGUN-001: session_has_client — returns 0 when client attached
 #   T-SHOGUN-002: session_has_client — returns 1 when no client
-#   T-SHOGUN-003: send_wakeup — shogun + active + attached → display-message only
-#   T-SHOGUN-004: send_wakeup — shogun + active + detached → send-keys fallthrough
+#   T-SHOGUN-003: send_wakeup — legend-leader + active + attached → display-message only
+#   T-SHOGUN-004: send_wakeup — legend-leader + active + detached → send-keys fallthrough
 #   T-BUSY-005: agent_is_busy — returns busy during /clear cooldown (LAST_CLEAR_TS)
 #   T-BUSY-006: agent_is_busy — returns idle after /clear cooldown expires
 #   T-BUSY-007: agent_is_busy — /clear cooldown overrides idle pane
@@ -47,9 +47,9 @@
 #   T-BUSY-009: agent_is_busy — 'background terminal running' detected as busy
 #   T-BUSY-010: agent_is_busy — 'Compacting conversation' detected as busy
 #   T-BUSY-011: agent_is_busy — 'esc to interrupt' alone detected as busy
-#   T-CRESET-001: send_context_reset — suppresses /clear for karo
-#   T-CRESET-002: send_context_reset — suppresses /clear for gunshi
-#   T-CRESET-003: send_context_reset — sends /clear for ashigaru
+#   T-CRESET-001: send_context_reset — suppresses /clear for legend-sub-leader
+#   T-CRESET-002: send_context_reset — suppresses /clear for balancer
+#   T-CRESET-003: send_context_reset — sends /clear for member
 #   T-COPILOT-001: send_cli_command — copilot /clear → Ctrl-C + restart
 #   T-COPILOT-002: send_cli_command — copilot /model → skip
 
@@ -630,7 +630,7 @@ MOCK
         cat > "$INBOX" << "YAML"
 messages:
   - id: msg_clear
-    from: karo
+    from: legend-sub-leader
     timestamp: "2026-02-10T14:00:00+09:00"
     type: clear_command
     content: redo
@@ -825,14 +825,14 @@ YAML
     [ "$status" -ne 0 ]
 }
 
-# --- T-SHOGUN-003: shogun + active pane + client attached → display-message only ---
+# --- T-SHOGUN-003: legend-leader + active pane + client attached → display-message only ---
 
-@test "T-SHOGUN-003: send_wakeup shogun + active + attached uses display-message only" {
+@test "T-SHOGUN-003: send_wakeup legend-leader + active + attached uses display-message only" {
     run bash -c '
         MOCK_PANE_ACTIVE="1"
         MOCK_LIST_CLIENTS="/dev/pts/1: mock_session [200x50 xterm-256color]"
         source "'"$TEST_HARNESS"'"
-        AGENT_ID="shogun"
+        AGENT_ID="legend-leader"
         send_wakeup 2
     '
     [ "$status" -eq 0 ]
@@ -844,14 +844,14 @@ YAML
     ! grep -q "send-keys.*inbox" "$MOCK_LOG"
 }
 
-# --- T-SHOGUN-004: shogun + active pane + no client → send-keys fallthrough ---
+# --- T-SHOGUN-004: legend-leader + active pane + no client → send-keys fallthrough ---
 
-@test "T-SHOGUN-004: send_wakeup shogun + active + detached falls through to send-keys" {
+@test "T-SHOGUN-004: send_wakeup legend-leader + active + detached falls through to send-keys" {
     run bash -c '
         MOCK_PANE_ACTIVE="1"
         MOCK_LIST_CLIENTS=""
         source "'"$TEST_HARNESS"'"
-        AGENT_ID="shogun"
+        AGENT_ID="legend-leader"
         send_wakeup 2
     '
     [ "$status" -eq 0 ]
@@ -967,12 +967,12 @@ YAML
     [ "$status" -eq 0 ]
 }
 
-# --- T-CRESET-001: send_context_reset suppresses /clear for karo ---
+# --- T-CRESET-001: send_context_reset suppresses /clear for legend-sub-leader ---
 
-@test "T-CRESET-001: send_context_reset suppresses /clear for karo" {
+@test "T-CRESET-001: send_context_reset suppresses /clear for legend-sub-leader" {
     run bash -c '
         source "'"$TEST_HARNESS"'"
-        AGENT_ID="karo"
+        AGENT_ID="legend-sub-leader"
         send_context_reset
     '
     [ "$status" -eq 0 ]
@@ -981,15 +981,15 @@ YAML
     ! grep -q "send-keys" "$MOCK_LOG"
 
     # SKIP message in stderr
-    echo "$output" | grep -q "SKIP.*karo"
+    echo "$output" | grep -q "SKIP.*legend-sub-leader"
 }
 
-# --- T-CRESET-002: send_context_reset suppresses /clear for gunshi ---
+# --- T-CRESET-002: send_context_reset suppresses /clear for balancer ---
 
-@test "T-CRESET-002: send_context_reset suppresses /clear for gunshi" {
+@test "T-CRESET-002: send_context_reset suppresses /clear for balancer" {
     run bash -c '
         source "'"$TEST_HARNESS"'"
-        AGENT_ID="gunshi"
+        AGENT_ID="balancer"
         send_context_reset
     '
     [ "$status" -eq 0 ]
@@ -998,15 +998,15 @@ YAML
     ! grep -q "send-keys" "$MOCK_LOG"
 
     # SKIP message in stderr
-    echo "$output" | grep -q "SKIP.*gunshi"
+    echo "$output" | grep -q "SKIP.*balancer"
 }
 
-# --- T-CRESET-003: send_context_reset sends /clear for ashigaru ---
+# --- T-CRESET-003: send_context_reset sends /clear for member ---
 
-@test "T-CRESET-003: send_context_reset sends /clear for ashigaru" {
+@test "T-CRESET-003: send_context_reset sends /clear for member" {
     run bash -c '
         source "'"$TEST_HARNESS"'"
-        AGENT_ID="ashigaru3"
+        AGENT_ID="member3"
         CLI_TYPE="claude"
         send_context_reset
     '

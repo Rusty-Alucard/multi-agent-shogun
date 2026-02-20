@@ -78,24 +78,24 @@ description: {いつこのスキルを使うか、具体的なユースケース
    - エッジケースの対処
 
 5. 保存
-   - パス: ~/.claude/skills/shogun-{skill-name}/
+   - パス: ~/.claude/skills/legend-leader-{skill-name}/
    - 既存スキルと名前が被らないか確認
 
 ## 使用フロー
 
-このスキルはKaroがShogunからの指示を受けて使用する。
+このスキルはKaroがLegend-leaderからの指示を受けて使用する。
 
 1. Ashigaruがスキル化候補を発見 → Karoに報告
-2. Karo → Shogunに報告
-3. **Shogunが最新仕様をリサーチし、スキル設計を行う**
-4. Shogunが人間に承認を依頼（dashboard.md経由）
+2. Karo → Legend-leaderに報告
+3. **Legend-leaderが最新仕様をリサーチし、スキル設計を行う**
+4. Legend-leaderが人間に承認を依頼（dashboard.md経由）
 5. 人間が承認
-6. Shogun → Karoに作成を指示（設計書付き）
+6. Legend-leader → Karoに作成を指示（設計書付き）
 7. **Karo がこのskill-creatorを使用してスキルを作成**
 8. 完了報告
 
-※ Shogunがリサーチした最新仕様に基づいて作成すること。
-※ Shogunからの設計書に従うこと。
+※ Legend-leaderがリサーチした最新仕様に基づいて作成すること。
+※ Legend-leaderからの設計書に従うこと。
 
 ## Examples of Good Skills
 

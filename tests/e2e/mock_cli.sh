@@ -8,14 +8,14 @@
 # Environment variables:
 #   MOCK_CLI_TYPE          — claude | codex (default: claude)
 #   MOCK_PROCESSING_DELAY  — seconds to simulate processing (default: 2)
-#   MOCK_AGENT_ID          — agent identifier (e.g., karo, ashigaru1)
+#   MOCK_AGENT_ID          — agent identifier (e.g., legend-sub-leader, member1)
 #   MOCK_PROJECT_ROOT      — project root with queue/ directory
 #
 # State machine:
 #   IDLE → (input received) → BUSY → (processing done) → IDLE
 #
 # Usage:
-#   MOCK_AGENT_ID=ashigaru1 MOCK_CLI_TYPE=claude MOCK_PROJECT_ROOT=/tmp/e2e mock_cli.sh
+#   MOCK_AGENT_ID=member1 MOCK_CLI_TYPE=claude MOCK_PROJECT_ROOT=/tmp/e2e mock_cli.sh
 # ═══════════════════════════════════════════════════════════════
 
 set -euo pipefail
@@ -102,12 +102,12 @@ process_task() {
     fi
     if [ -f "$inbox_write_script" ]; then
         # Determine report target based on role
-        local report_target="karo"
-        if [ "$MOCK_AGENT_ID" = "karo" ]; then
-            report_target="shogun"
+        local report_target="legend-sub-leader"
+        if [ "$MOCK_AGENT_ID" = "legend-sub-leader" ]; then
+            report_target="legend-leader"
         fi
         SCRIPT_DIR="$MOCK_PROJECT_ROOT" bash "$inbox_write_script" "$report_target" \
-            "${MOCK_AGENT_ID}号、任務完了。報告YAML確認されたし。" \
+            "${MOCK_AGENT_ID}号、パフォーマンス完了。報告YAML確認されたし。" \
             "report_received" "$MOCK_AGENT_ID" 2>/dev/null || true
     fi
 
@@ -159,8 +159,8 @@ except:
 
     if echo "$msg_types" | grep -q "cmd_new"; then
         echo "[mock] cmd_new detected"
-        if [ "$MOCK_AGENT_ID" = "karo" ]; then
-            karo_decompose_cmd
+        if [ "$MOCK_AGENT_ID" = "legend-sub-leader" ]; then
+            legend-sub-leader_decompose_cmd
         fi
     fi
 
@@ -185,13 +185,13 @@ handle_clear() {
     show_prompt "$MOCK_CLI_TYPE"
 }
 
-# ─── Karo-specific: decompose cmd into subtasks ───
-# When karo receives a cmd_new, it reads shogun_to_karo.yaml,
-# creates task YAMLs for ashigaru, and sends inbox notifications.
-karo_decompose_cmd() {
-    local cmd_file="$MOCK_PROJECT_ROOT/queue/shogun_to_karo.yaml"
+# ─── Legend-sub-leader-specific: decompose cmd into subtasks ───
+# When legend-sub-leader receives a cmd_new, it reads leader_to_sub.yaml,
+# creates task YAMLs for member, and sends inbox notifications.
+legend-sub-leader_decompose_cmd() {
+    local cmd_file="$MOCK_PROJECT_ROOT/queue/leader_to_sub.yaml"
     if [ ! -f "$cmd_file" ]; then
-        echo "[mock/karo] No cmd file found"
+        echo "[mock/legend-sub-leader] No cmd file found"
         return 1
     fi
 
@@ -202,11 +202,11 @@ karo_decompose_cmd() {
     cmd_id=$(yaml_read "$cmd_file" "id") || cmd_id=$(yaml_read "$cmd_file" "commands.0.id") || cmd_id="cmd_unknown"
     cmd_description=$(yaml_read "$cmd_file" "description") || cmd_description=$(yaml_read "$cmd_file" "commands.0.description") || cmd_description="Unknown task"
 
-    echo "[mock/karo] Decomposing cmd: $cmd_id"
+    echo "[mock/legend-sub-leader] Decomposing cmd: $cmd_id"
     sleep "$MOCK_PROCESSING_DELAY"
 
-    # Create subtask for ashigaru1
-    local subtask_file="$MOCK_PROJECT_ROOT/queue/tasks/ashigaru1.yaml"
+    # Create subtask for member1
+    local subtask_file="$MOCK_PROJECT_ROOT/queue/tasks/member1.yaml"
     local subtask_id="subtask_${cmd_id}_a"
     cat > "$subtask_file" <<EOF
 task:
@@ -214,23 +214,23 @@ task:
   parent_cmd: "$cmd_id"
   type: implementation
   description: |
-    Subtask decomposed from $cmd_id by karo mock.
+    Subtask decomposed from $cmd_id by legend-sub-leader mock.
     Original: $cmd_description
   status: assigned
   timestamp: "$(date '+%Y-%m-%dT%H:%M:%S')"
 EOF
 
-    echo "[mock/karo] Created subtask: $subtask_id for ashigaru1"
+    echo "[mock/legend-sub-leader] Created subtask: $subtask_id for member1"
 
-    # Send task_assigned to ashigaru1 via inbox_write
+    # Send task_assigned to member1 via inbox_write
     local inbox_write_script="$MOCK_PROJECT_ROOT/scripts/inbox_write.sh"
     if [ ! -f "$inbox_write_script" ]; then
         inbox_write_script="$MOCK_SCRIPT_DIR/../../scripts/inbox_write.sh"
     fi
     if [ -f "$inbox_write_script" ]; then
-        bash "$inbox_write_script" "ashigaru1" \
-            "タスクYAMLを読んで作業開始せよ。" "task_assigned" "karo" 2>/dev/null || true
-        echo "[mock/karo] Sent task_assigned to ashigaru1"
+        bash "$inbox_write_script" "member1" \
+            "タスクYAMLを読んで作業開始せよ。" "task_assigned" "legend-sub-leader" 2>/dev/null || true
+        echo "[mock/legend-sub-leader] Sent task_assigned to member1"
     fi
 
     STATE="idle"
@@ -291,9 +291,9 @@ while IFS= read -r input || true; do
             show_prompt "$MOCK_CLI_TYPE"
             ;;
         cmd_new*)
-            # Karo-specific: decompose cmd
-            if [ "$MOCK_AGENT_ID" = "karo" ]; then
-                karo_decompose_cmd
+            # Legend-sub-leader-specific: decompose cmd
+            if [ "$MOCK_AGENT_ID" = "legend-sub-leader" ]; then
+                legend-sub-leader_decompose_cmd
             fi
             show_prompt "$MOCK_CLI_TYPE"
             ;;

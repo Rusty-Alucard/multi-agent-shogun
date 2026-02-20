@@ -2,7 +2,7 @@
 # ═══════════════════════════════════════════════════════════════
 # inbox_watcher.sh — メールボックス監視＆起動シグナル配信
 # Usage: bash scripts/inbox_watcher.sh <agent_id> <pane_target> [cli_type]
-# Example: bash scripts/inbox_watcher.sh karo multiagent:0.0 claude
+# Example: bash scripts/inbox_watcher.sh legend-sub-leader multiagent:0.0 claude
 #
 # 設計思想:
 #   メッセージ本体はファイル（inbox YAML）に書く = 確実
@@ -287,7 +287,7 @@ try:
             raise SystemExit(0)
 
     # Task YAML status guard: skip auto-recovery if task is cancelled or idle.
-    # This prevents restarting a task that Karo intentionally cancelled via clear_command.
+    # This prevents restarting a task that Legend-sub-leader intentionally cancelled via clear_command.
     task_yaml_path = os.path.join(
         os.path.dirname(os.path.dirname(inbox)), "tasks", f"{agent_id}.yaml"
     )
@@ -426,10 +426,10 @@ send_cli_command() {
     local effective_cli
     effective_cli=$(get_effective_cli_type)
 
-    # Safety: never inject CLI commands into the shogun pane.
-    # Shogun is controlled by the Lord; keystroke injection can clobber human input.
-    if [ "$AGENT_ID" = "shogun" ]; then
-        echo "[$(date)] [SKIP] shogun: suppressing CLI command injection ($cmd)" >&2
+    # Safety: never inject CLI commands into the legend-leader pane.
+    # Legend-leader is controlled by the Producer; keystroke injection can clobber human input.
+    if [ "$AGENT_ID" = "legend-leader" ]; then
+        echo "[$(date)] [SKIP] legend-leader: suppressing CLI command injection ($cmd)" >&2
         return 0
     fi
 
@@ -554,10 +554,10 @@ send_context_reset() {
     effective_cli=$(get_effective_cli_type)
 
     # Safety: never auto-reset context for command-layer agents.
-    # Only ashigaru should receive automatic context resets (clear stale task context).
-    # Shogun (human-controlled), Karo (coordinator state), Gunshi (strategic state)
+    # Only member should receive automatic context resets (clear stale task context).
+    # Legend-leader (human-controlled), Legend-sub-leader (coordinator state), Balancer (strategic state)
     # all maintain complex running context that should not be wiped automatically.
-    if [ "$AGENT_ID" = "shogun" ] || [ "$AGENT_ID" = "karo" ] || [ "$AGENT_ID" = "gunshi" ]; then
+    if [ "$AGENT_ID" = "legend-leader" ] || [ "$AGENT_ID" = "legend-sub-leader" ] || [ "$AGENT_ID" = "balancer" ]; then
         echo "[$(date)] [SKIP] $AGENT_ID: suppressing context reset (command-layer agent)" >&2
         return 0
     fi
@@ -679,7 +679,7 @@ pane_is_active() {
 # Function: session_has_client
 # Description: Checks if the tmux session containing PANE_TARGET has at least
 #   one client attached. Used to avoid suppressing send-keys when no human is
-#   watching (e.g. single-pane shogun session where pane_is_active is always true).
+#   watching (e.g. single-pane legend-leader session where pane_is_active is always true).
 # Arguments: none (uses global PANE_TARGET)
 # Returns: 0 if at least one client is attached, 1 otherwise
 session_has_client() {
@@ -725,11 +725,11 @@ send_wakeup() {
         return 0
     fi
 
-    # Shogun: if the pane is focused AND a human is attached, never inject keys
-    # (it can clobber the Lord's input). Show a tmux message instead.
+    # Legend-leader: if the pane is focused AND a human is attached, never inject keys
+    # (it can clobber the Producer's input). Show a tmux message instead.
     # If session is detached, no human is watching — safe to send-keys normally.
-    if [ "$AGENT_ID" = "shogun" ] && pane_is_active && session_has_client; then
-        echo "[$(date)] [DISPLAY] shogun pane is active + attached — showing nudge: inbox${unread_count}" >&2
+    if [ "$AGENT_ID" = "legend-leader" ] && pane_is_active && session_has_client; then
+        echo "[$(date)] [DISPLAY] legend-leader pane is active + attached — showing nudge: inbox${unread_count}" >&2
         timeout 2 tmux display-message -t "$PANE_TARGET" -d 5000 "inbox${unread_count}" 2>/dev/null || true
         return 0
     fi
@@ -770,9 +770,9 @@ send_wakeup_with_escape() {
     effective_cli=$(get_effective_cli_type)
     local c_ctrl_state="skipped"
 
-    # Safety: never send Escape escalation to shogun. It can wipe the Lord's input.
-    if [ "$AGENT_ID" = "shogun" ]; then
-        echo "[$(date)] [SKIP] shogun: suppressing Escape escalation; sending plain nudge" >&2
+    # Safety: never send Escape escalation to legend-leader. It can wipe the Producer's input.
+    if [ "$AGENT_ID" = "legend-leader" ]; then
+        echo "[$(date)] [SKIP] legend-leader: suppressing Escape escalation; sending plain nudge" >&2
         send_wakeup "$unread_count"
         return 0
     fi
@@ -848,9 +848,9 @@ process_unread() {
         FIRST_UNREAD_SEEN=0
         NEW_CONTEXT_SENT=0
         if ! agent_is_busy; then
-            # Shogun: only clear input when pane is not active (Lord is away)
-            if [ "$AGENT_ID" = "shogun" ] && pane_is_active; then
-                : # Lord may be typing — skip C-u
+            # Legend-leader: only clear input when pane is not active (Producer is away)
+            if [ "$AGENT_ID" = "legend-leader" ] && pane_is_active; then
+                : # Producer may be typing — skip C-u
             else
                 timeout 2 tmux send-keys -t "$PANE_TARGET" C-u 2>/dev/null || true
             fi
@@ -893,10 +893,10 @@ for s in data.get('specials', []):
 
     # /clear は Codex で /new へ変換される。再起動直後の取りこぼし防止として
     # 追加 task_assigned を自動投入し、次サイクルで確実に wake-up 可能にする。
-    # 案B+待機: Karo がタスク YAML を cancelled に更新するまでの猶予を確保してから
+    # 案B+待機: Legend-sub-leader がタスク YAML を cancelled に更新するまでの猶予を確保してから
     # status チェックを行い、cancelled/idle の場合はスキップする。
     if [ "$clear_seen" -eq 1 ]; then
-        # Wait for Karo to update task YAML status (cancellation race condition mitigation).
+        # Wait for Legend-sub-leader to update task YAML status (cancellation race condition mitigation).
         # send_cli_command already slept 3s for /clear; add 5s more = ~8s total before check.
         sleep 5
         local recovery_id
@@ -944,7 +944,7 @@ for s in data.get('specials', []):
         # Send /new or /clear once when task_assigned is first detected,
         # to clear stale context from the previous task.
         # Skip if: (1) already sent this batch, (2) clear_command already handled above,
-        #          (3) agent is shogun (human-controlled).
+        #          (3) agent is legend-leader (human-controlled).
         if [ "$has_task_assigned" = "1" ] && [ "$NEW_CONTEXT_SENT" -eq 0 ] && [ "$clear_seen" -eq 0 ]; then
             send_context_reset
             NEW_CONTEXT_SENT=1
@@ -998,8 +998,8 @@ for s in data.get('specials', []):
                     echo "[$(date)] ESCALATION Phase 3: $AGENT_ID unresponsive for ${age}s, but cli=codex — skipping /clear." >&2
                     FIRST_UNREAD_SEEN=$now  # Reset timer (no destructive action)
                     send_wakeup "$normal_count"
-                elif [ "$AGENT_ID" = "shogun" ] || [ "$AGENT_ID" = "karo" ] || [ "$AGENT_ID" = "gunshi" ]; then
-                    # Command-layer agents (karo/gunshi/shogun): suppress /clear even in Phase 3
+                elif [ "$AGENT_ID" = "legend-leader" ] || [ "$AGENT_ID" = "legend-sub-leader" ] || [ "$AGENT_ID" = "balancer" ]; then
+                    # Command-layer agents (legend-sub-leader/balancer/legend-leader): suppress /clear even in Phase 3
                     echo "[$(date)] [SKIP] ESCALATION Phase 3: $AGENT_ID suppressed (command-layer agent, ${age}s). Using Escape+nudge." >&2
                     FIRST_UNREAD_SEEN=$now  # Reset timer
                     send_wakeup_with_escape "$normal_count"
@@ -1026,9 +1026,9 @@ for s in data.get('specials', []):
         # Clear stale nudge text from input field (Codex CLI prefills last input on idle).
         # Only send C-u when agent is idle — during Working it would be disruptive.
         if ! agent_is_busy; then
-            # Shogun: only clear input when pane is not active (Lord is away)
-            if [ "$AGENT_ID" = "shogun" ] && pane_is_active; then
-                : # Lord may be typing — skip C-u
+            # Legend-leader: only clear input when pane is not active (Producer is away)
+            if [ "$AGENT_ID" = "legend-leader" ] && pane_is_active; then
+                : # Producer may be typing — skip C-u
             else
                 timeout 2 tmux send-keys -t "$PANE_TARGET" C-u 2>/dev/null || true
             fi

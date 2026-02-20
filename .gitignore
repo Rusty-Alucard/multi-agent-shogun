@@ -26,10 +26,10 @@
 
 # Instructions (core OSS)
 !instructions/
-!instructions/shogun.md
-!instructions/karo.md
-!instructions/ashigaru.md
-!instructions/gunshi.md
+!instructions/legend-leader.md
+!instructions/legend-sub-leader.md
+!instructions/member.md
+!instructions/balancer.md
 
 # Multi-CLI: CLI-specific tool descriptions
 !instructions/cli_specific/
@@ -58,7 +58,7 @@
 !AGENTS.md
 
 # Setup and deployment scripts
-!shutsujin_departure.sh
+!rehearsal_start.sh
 !first_setup.sh
 !setup.sh
 !install.bat
@@ -130,12 +130,12 @@
 !skills/
 !skills/skill-creator/
 !skills/skill-creator/SKILL.md
-!skills/shogun-agent-status/
-!skills/shogun-agent-status/SKILL.md
-!skills/shogun-model-list/
-!skills/shogun-model-list/SKILL.md
-!skills/shogun-bloom-config/
-!skills/shogun-bloom-config/SKILL.md
+!skills/leader-agent-status/
+!skills/leader-agent-status/SKILL.md
+!skills/leader-model-list/
+!skills/leader-model-list/SKILL.md
+!skills/leader-bloom-config/
+!skills/leader-bloom-config/SKILL.md
 
 # Test specs
 !tests/specs/

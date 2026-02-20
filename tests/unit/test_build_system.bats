@@ -59,104 +59,104 @@ setup() {
 # ファイル生成テスト — Claude
 # =============================================================================
 
-@test "claude: shogun.md generated" {
-    [ -f "$OUTPUT_DIR/shogun.md" ]
+@test "claude: legend-leader.md generated" {
+    [ -f "$OUTPUT_DIR/legend-leader.md" ]
 }
 
-@test "claude: karo.md generated" {
-    [ -f "$OUTPUT_DIR/karo.md" ]
+@test "claude: legend-sub-leader.md generated" {
+    [ -f "$OUTPUT_DIR/legend-sub-leader.md" ]
 }
 
-@test "claude: ashigaru.md generated" {
-    [ -f "$OUTPUT_DIR/ashigaru.md" ]
+@test "claude: member.md generated" {
+    [ -f "$OUTPUT_DIR/member.md" ]
 }
 
 # =============================================================================
 # ファイル生成テスト — Codex
 # =============================================================================
 
-@test "codex: codex-shogun.md generated" {
-    [ -f "$OUTPUT_DIR/codex-shogun.md" ]
+@test "codex: codex-legend-leader.md generated" {
+    [ -f "$OUTPUT_DIR/codex-legend-leader.md" ]
 }
 
-@test "codex: codex-karo.md generated" {
-    [ -f "$OUTPUT_DIR/codex-karo.md" ]
+@test "codex: codex-legend-sub-leader.md generated" {
+    [ -f "$OUTPUT_DIR/codex-legend-sub-leader.md" ]
 }
 
-@test "codex: codex-ashigaru.md generated" {
-    [ -f "$OUTPUT_DIR/codex-ashigaru.md" ]
+@test "codex: codex-member.md generated" {
+    [ -f "$OUTPUT_DIR/codex-member.md" ]
 }
 
 # =============================================================================
 # ファイル生成テスト — Copilot (Phase 2+3 受入基準)
 # =============================================================================
 
-@test "copilot: copilot-shogun.md generated [Phase 2+3]" {
-    [ -f "$OUTPUT_DIR/copilot-shogun.md" ]
+@test "copilot: copilot-legend-leader.md generated [Phase 2+3]" {
+    [ -f "$OUTPUT_DIR/copilot-legend-leader.md" ]
 }
 
-@test "copilot: copilot-karo.md generated [Phase 2+3]" {
-    [ -f "$OUTPUT_DIR/copilot-karo.md" ]
+@test "copilot: copilot-legend-sub-leader.md generated [Phase 2+3]" {
+    [ -f "$OUTPUT_DIR/copilot-legend-sub-leader.md" ]
 }
 
-@test "copilot: copilot-ashigaru.md generated [Phase 2+3]" {
-    [ -f "$OUTPUT_DIR/copilot-ashigaru.md" ]
+@test "copilot: copilot-member.md generated [Phase 2+3]" {
+    [ -f "$OUTPUT_DIR/copilot-member.md" ]
 }
 
 # =============================================================================
 # 内容検証テスト — 空でないこと
 # =============================================================================
 
-@test "content: shogun.md is not empty" {
-    [ -s "$OUTPUT_DIR/shogun.md" ]
+@test "content: legend-leader.md is not empty" {
+    [ -s "$OUTPUT_DIR/legend-leader.md" ]
 }
 
-@test "content: karo.md is not empty" {
-    [ -s "$OUTPUT_DIR/karo.md" ]
+@test "content: legend-sub-leader.md is not empty" {
+    [ -s "$OUTPUT_DIR/legend-sub-leader.md" ]
 }
 
-@test "content: ashigaru.md is not empty" {
-    [ -s "$OUTPUT_DIR/ashigaru.md" ]
+@test "content: member.md is not empty" {
+    [ -s "$OUTPUT_DIR/member.md" ]
 }
 
-@test "content: codex-shogun.md is not empty" {
-    [ -s "$OUTPUT_DIR/codex-shogun.md" ]
+@test "content: codex-legend-leader.md is not empty" {
+    [ -s "$OUTPUT_DIR/codex-legend-leader.md" ]
 }
 
-@test "content: codex-karo.md is not empty" {
-    [ -s "$OUTPUT_DIR/codex-karo.md" ]
+@test "content: codex-legend-sub-leader.md is not empty" {
+    [ -s "$OUTPUT_DIR/codex-legend-sub-leader.md" ]
 }
 
-@test "content: codex-ashigaru.md is not empty" {
-    [ -s "$OUTPUT_DIR/codex-ashigaru.md" ]
+@test "content: codex-member.md is not empty" {
+    [ -s "$OUTPUT_DIR/codex-member.md" ]
 }
 
 # =============================================================================
 # 内容検証テスト — ロール名含有
 # =============================================================================
 
-@test "content: shogun.md contains shogun role reference" {
-    grep -qi "shogun\|将軍" "$OUTPUT_DIR/shogun.md"
+@test "content: legend-leader.md contains legend-leader role reference" {
+    grep -qi "legend-leader\|レジェンドリーダー" "$OUTPUT_DIR/legend-leader.md"
 }
 
-@test "content: karo.md contains karo role reference" {
-    grep -qi "karo\|家老" "$OUTPUT_DIR/karo.md"
+@test "content: legend-sub-leader.md contains legend-sub-leader role reference" {
+    grep -qi "legend-sub-leader\|サブリーダー" "$OUTPUT_DIR/legend-sub-leader.md"
 }
 
-@test "content: ashigaru.md contains ashigaru role reference" {
-    grep -qi "ashigaru\|足軽" "$OUTPUT_DIR/ashigaru.md"
+@test "content: member.md contains member role reference" {
+    grep -qi "member\|メンバー" "$OUTPUT_DIR/member.md"
 }
 
-@test "content: codex-shogun.md contains shogun role reference" {
-    grep -qi "shogun\|将軍" "$OUTPUT_DIR/codex-shogun.md"
+@test "content: codex-legend-leader.md contains legend-leader role reference" {
+    grep -qi "legend-leader\|レジェンドリーダー" "$OUTPUT_DIR/codex-legend-leader.md"
 }
 
-@test "content: codex-karo.md contains karo role reference" {
-    grep -qi "karo\|家老" "$OUTPUT_DIR/codex-karo.md"
+@test "content: codex-legend-sub-leader.md contains legend-sub-leader role reference" {
+    grep -qi "legend-sub-leader\|サブリーダー" "$OUTPUT_DIR/codex-legend-sub-leader.md"
 }
 
-@test "content: codex-ashigaru.md contains ashigaru role reference" {
-    grep -qi "ashigaru\|足軽" "$OUTPUT_DIR/codex-ashigaru.md"
+@test "content: codex-member.md contains member role reference" {
+    grep -qi "member\|メンバー" "$OUTPUT_DIR/codex-member.md"
 }
 
 # =============================================================================
@@ -165,15 +165,15 @@ setup() {
 
 @test "content: claude files contain Claude-specific tools" {
     # Claude Code固有ツール: Read, Write, Edit, Bash等
-    grep -qi "claude\|Read\|Write\|Edit\|Bash" "$OUTPUT_DIR/shogun.md"
+    grep -qi "claude\|Read\|Write\|Edit\|Bash" "$OUTPUT_DIR/legend-leader.md"
 }
 
 @test "content: codex files contain Codex-specific content" {
-    grep -qi "codex\|AGENTS.md\|Codex" "$OUTPUT_DIR/codex-shogun.md"
+    grep -qi "codex\|AGENTS.md\|Codex" "$OUTPUT_DIR/codex-legend-leader.md"
 }
 
 @test "content: copilot files contain Copilot-specific content [Phase 2+3]" {
-    grep -qi "copilot\|Copilot" "$OUTPUT_DIR/copilot-shogun.md"
+    grep -qi "copilot\|Copilot" "$OUTPUT_DIR/copilot-legend-leader.md"
 }
 
 # =============================================================================

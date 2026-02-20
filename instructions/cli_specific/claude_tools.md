@@ -45,7 +45,7 @@ Save important information to Memory MCP:
 mcp__memory__create_entities([{
     "name": "preference_name",
     "entityType": "preference",
-    "observations": ["Lord prefers X over Y"]
+    "observations": ["Producer prefers X over Y"]
 }])
 
 mcp__memory__add_observations([{
@@ -54,32 +54,32 @@ mcp__memory__add_observations([{
 }])
 ```
 
-Use for: Lord's preferences, key decisions + reasons, cross-project insights, solved problems.
+Use for: Producer's preferences, key decisions + reasons, cross-project insights, solved problems.
 
 Don't save: temporary task details (use YAML), file contents (just read them), in-progress details (use dashboard.md).
 
 ## Model Switching
 
-Ashigaru models are set in `config/settings.yaml` and applied at startup.
+Member models are set in `config/settings.yaml` and applied at startup.
 Runtime switching is available but rarely needed (Gunshi handles L4+ tasks instead):
 
 ```bash
 # Manual override only — not for Bloom-based auto-switching
-bash scripts/inbox_write.sh ashigaru{N} "/model <new_model>" model_switch karo
+bash scripts/inbox_write.sh member{N} "/model <new_model>" model_switch legend-sub-leader
 tmux set-option -p -t multiagent:0.{N} @model_name '<DisplayName>'
 ```
 
-For Ashigaru: You don't switch models yourself. Karo manages this.
+For Member: You don't switch models yourself. Legend-sub-leader manages this.
 
 ## /clear Protocol
 
-For Karo only: Send `/clear` to ashigaru for context reset:
+For Legend-sub-leader only: Send `/clear` to member for context reset:
 
 ```bash
-bash scripts/inbox_write.sh ashigaru{N} "タスクYAMLを読んで作業開始せよ。" clear_command karo
+bash scripts/inbox_write.sh member{N} "タスクYAMLを読んで作業開始せよ。" clear_command legend-sub-leader
 ```
 
-For Ashigaru: After `/clear`, follow CLAUDE.md /clear recovery procedure. Do NOT read instructions/ashigaru.md for the first task (cost saving).
+For Member: After `/clear`, follow CLAUDE.md /clear recovery procedure. Do NOT read instructions/member.md for the first task (cost saving).
 
 ## Compaction Recovery
 
@@ -87,6 +87,6 @@ All agents: Follow the Session Start / Recovery procedure in CLAUDE.md. Key step
 
 1. Identify self: `tmux display-message -t "$TMUX_PANE" -p '#{@agent_id}'`
 2. `mcp__memory__read_graph` — restore rules, preferences, lessons
-3. Read your instructions file (shogun→instructions/shogun.md, karo→instructions/karo.md, ashigaru→instructions/ashigaru.md)
+3. Read your instructions file (legend-leader→instructions/legend-leader.md, legend-sub-leader→instructions/legend-sub-leader.md, member→instructions/member.md)
 4. Rebuild state from primary YAML data (queue/, tasks/, reports/)
 5. Review forbidden actions, then start work

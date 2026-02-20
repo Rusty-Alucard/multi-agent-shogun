@@ -9,7 +9,7 @@
 # as its next action without any tmux send-keys interruption.
 #
 # This eliminates the "思考中にinboxをぶちこまれると思考が止まる" problem
-# for Claude Code agents (karo, gunshi).
+# for Claude Code agents (legend-sub-leader, balancer).
 #
 # Usage: Registered as a Stop hook in .claude/settings.json
 #   The hook receives JSON on stdin; outputs JSON to stdout.
@@ -44,8 +44,8 @@ if [ -z "$AGENT_ID" ]; then
     exit 0
 fi
 
-# ─── Shogun: always approve (human-controlled) ───
-if [ "$AGENT_ID" = "shogun" ]; then
+# ─── Legend-leader: always approve (human-controlled) ───
+if [ "$AGENT_ID" = "legend-leader" ]; then
     exit 0
 fi
 

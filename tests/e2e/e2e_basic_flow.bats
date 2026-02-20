@@ -3,11 +3,11 @@
 # E2E-001: Basic Flow Test
 # ═══════════════════════════════════════════════════════════════
 # Validates the core orchestration flow:
-#   1. cmd YAML placed → karo inbox notified
-#   2. karo processes cmd → creates subtask for ashigaru1
-#   3. ashigaru1 receives task_assigned → processes task
-#   4. ashigaru1 writes completion report
-#   5. ashigaru1 notifies karo → karo receives report_received
+#   1. cmd YAML placed → legend-sub-leader inbox notified
+#   2. legend-sub-leader processes cmd → creates subtask for member1
+#   3. member1 receives task_assigned → processes task
+#   4. member1 writes completion report
+#   5. member1 notifies legend-sub-leader → legend-sub-leader receives report_received
 #
 # Uses mock_cli.sh (no real AI APIs needed).
 # ═══════════════════════════════════════════════════════════════
@@ -45,71 +45,71 @@ setup() {
 }
 
 # ═══════════════════════════════════════════════════════════════
-# E2E-001-A: Direct task assignment to ashigaru
+# E2E-001-A: Direct task assignment to member
 # ═══════════════════════════════════════════════════════════════
-# Simplified flow: place task YAML + send inbox nudge → ashigaru processes
+# Simplified flow: place task YAML + send inbox nudge → member processes
 
-@test "E2E-001-A: ashigaru1 processes assigned task via inbox nudge" {
-    # 1. Place task YAML for ashigaru1
-    cp "$PROJECT_ROOT/tests/e2e/fixtures/task_ashigaru1_basic.yaml" \
-       "$E2E_QUEUE/queue/tasks/ashigaru1.yaml"
+@test "E2E-001-A: member1 processes assigned task via inbox nudge" {
+    # 1. Place task YAML for member1
+    cp "$PROJECT_ROOT/tests/e2e/fixtures/task_member1_basic.yaml" \
+       "$E2E_QUEUE/queue/tasks/member1.yaml"
 
-    # 2. Write task_assigned to ashigaru1's inbox
-    bash "$E2E_QUEUE/scripts/inbox_write.sh" "ashigaru1" \
-        "タスクYAMLを読んで作業開始せよ。" "task_assigned" "karo"
+    # 2. Write task_assigned to member1's inbox
+    bash "$E2E_QUEUE/scripts/inbox_write.sh" "member1" \
+        "タスクYAMLを読んで作業開始せよ。" "task_assigned" "legend-sub-leader"
 
-    # 3. Send inbox nudge to ashigaru1
-    local ashigaru1_pane
-    ashigaru1_pane=$(pane_target 1)
-    send_to_pane "$ashigaru1_pane" "inbox1"
+    # 3. Send inbox nudge to member1
+    local member1_pane
+    member1_pane=$(pane_target 1)
+    send_to_pane "$member1_pane" "inbox1"
 
     # 4. Wait for task to complete (status → done)
-    run wait_for_yaml_value "$E2E_QUEUE/queue/tasks/ashigaru1.yaml" "task.status" "done" 30
+    run wait_for_yaml_value "$E2E_QUEUE/queue/tasks/member1.yaml" "task.status" "done" 30
     assert_success
 
     # 5. Verify report was written
-    run wait_for_file "$E2E_QUEUE/queue/reports/ashigaru1_report.yaml" 10
+    run wait_for_file "$E2E_QUEUE/queue/reports/member1_report.yaml" 10
     assert_success
 
     # 6. Verify report content
-    assert_yaml_field "$E2E_QUEUE/queue/reports/ashigaru1_report.yaml" "status" "done"
-    assert_yaml_field "$E2E_QUEUE/queue/reports/ashigaru1_report.yaml" "worker_id" "ashigaru1"
-    assert_yaml_field "$E2E_QUEUE/queue/reports/ashigaru1_report.yaml" "task_id" "subtask_test_001a"
+    assert_yaml_field "$E2E_QUEUE/queue/reports/member1_report.yaml" "status" "done"
+    assert_yaml_field "$E2E_QUEUE/queue/reports/member1_report.yaml" "worker_id" "member1"
+    assert_yaml_field "$E2E_QUEUE/queue/reports/member1_report.yaml" "task_id" "subtask_test_001a"
 
     # 7. Verify inbox was processed (all read)
-    run assert_inbox_unread_count "$E2E_QUEUE/queue/inbox/ashigaru1.yaml" 0
+    run assert_inbox_unread_count "$E2E_QUEUE/queue/inbox/member1.yaml" 0
     assert_success
 }
 
 # ═══════════════════════════════════════════════════════════════
-# E2E-001-B: Karo decomposes cmd into subtask for ashigaru
+# E2E-001-B: Legend-sub-leader decomposes cmd into subtask for member
 # ═══════════════════════════════════════════════════════════════
 
-@test "E2E-001-B: karo receives cmd, decomposes into ashigaru subtask" {
-    # 1. Place cmd YAML for karo
+@test "E2E-001-B: legend-sub-leader receives cmd, decomposes into member subtask" {
+    # 1. Place cmd YAML for legend-sub-leader
     cp "$PROJECT_ROOT/tests/e2e/fixtures/cmd_basic.yaml" \
-       "$E2E_QUEUE/queue/shogun_to_karo.yaml"
+       "$E2E_QUEUE/queue/leader_to_sub.yaml"
 
-    # 2. Write cmd_new to karo's inbox
-    bash "$E2E_QUEUE/scripts/inbox_write.sh" "karo" \
-        "cmd_test_001を発行した。" "cmd_new" "shogun"
+    # 2. Write cmd_new to legend-sub-leader's inbox
+    bash "$E2E_QUEUE/scripts/inbox_write.sh" "legend-sub-leader" \
+        "cmd_test_001を発行した。" "cmd_new" "legend-leader"
 
-    # 3. Send nudge to karo — karo reads inbox, sees cmd_new, decomposes
-    local karo_pane
-    karo_pane=$(pane_target 0)
-    send_to_pane "$karo_pane" "inbox1"
+    # 3. Send nudge to legend-sub-leader — legend-sub-leader reads inbox, sees cmd_new, decomposes
+    local legend-sub-leader_pane
+    legend-sub-leader_pane=$(pane_target 0)
+    send_to_pane "$legend-sub-leader_pane" "inbox1"
 
-    # 4. Wait for karo to create subtask for ashigaru1
-    run wait_for_file "$E2E_QUEUE/queue/tasks/ashigaru1.yaml" 20
+    # 4. Wait for legend-sub-leader to create subtask for member1
+    run wait_for_file "$E2E_QUEUE/queue/tasks/member1.yaml" 20
     assert_success
 
     # 5. Verify subtask was created with correct structure
-    assert_yaml_field "$E2E_QUEUE/queue/tasks/ashigaru1.yaml" "task.status" "assigned"
-    assert_yaml_field "$E2E_QUEUE/queue/tasks/ashigaru1.yaml" "task.parent_cmd" "cmd_test_001"
+    assert_yaml_field "$E2E_QUEUE/queue/tasks/member1.yaml" "task.status" "assigned"
+    assert_yaml_field "$E2E_QUEUE/queue/tasks/member1.yaml" "task.parent_cmd" "cmd_test_001"
 
-    # 6. Wait and verify ashigaru1 received task_assigned inbox
+    # 6. Wait and verify member1 received task_assigned inbox
     sleep 3
-    run assert_inbox_message_exists "$E2E_QUEUE/queue/inbox/ashigaru1.yaml" "karo" "task_assigned"
+    run assert_inbox_message_exists "$E2E_QUEUE/queue/inbox/member1.yaml" "legend-sub-leader" "task_assigned"
     assert_success
 }
 
@@ -120,37 +120,37 @@ setup() {
 @test "E2E-001-C: full flow from cmd to completion report" {
     # 1. Place cmd YAML
     cp "$PROJECT_ROOT/tests/e2e/fixtures/cmd_basic.yaml" \
-       "$E2E_QUEUE/queue/shogun_to_karo.yaml"
+       "$E2E_QUEUE/queue/leader_to_sub.yaml"
 
-    local karo_pane ashigaru1_pane
-    karo_pane=$(pane_target 0)
-    ashigaru1_pane=$(pane_target 1)
+    local legend-sub-leader_pane member1_pane
+    legend-sub-leader_pane=$(pane_target 0)
+    member1_pane=$(pane_target 1)
 
-    # 2. Trigger karo to decompose (inbox1 → process_inbox detects cmd_new → decompose)
-    bash "$E2E_QUEUE/scripts/inbox_write.sh" "karo" \
-        "cmd_test_001を発行した。" "cmd_new" "shogun"
-    send_to_pane "$karo_pane" "inbox1"
+    # 2. Trigger legend-sub-leader to decompose (inbox1 → process_inbox detects cmd_new → decompose)
+    bash "$E2E_QUEUE/scripts/inbox_write.sh" "legend-sub-leader" \
+        "cmd_test_001を発行した。" "cmd_new" "legend-leader"
+    send_to_pane "$legend-sub-leader_pane" "inbox1"
 
     # 3. Wait for subtask creation
-    run wait_for_file "$E2E_QUEUE/queue/tasks/ashigaru1.yaml" 20
+    run wait_for_file "$E2E_QUEUE/queue/tasks/member1.yaml" 20
     assert_success
 
-    # 4. Trigger ashigaru1 to process
-    send_to_pane "$ashigaru1_pane" "inbox1"
+    # 4. Trigger member1 to process
+    send_to_pane "$member1_pane" "inbox1"
 
     # 5. Wait for completion
-    run wait_for_yaml_value "$E2E_QUEUE/queue/tasks/ashigaru1.yaml" "task.status" "done" 30
+    run wait_for_yaml_value "$E2E_QUEUE/queue/tasks/member1.yaml" "task.status" "done" 30
     assert_success
 
     # 6. Verify report exists
-    run wait_for_file "$E2E_QUEUE/queue/reports/ashigaru1_report.yaml" 10
+    run wait_for_file "$E2E_QUEUE/queue/reports/member1_report.yaml" 10
     assert_success
 
     # 7. Verify report fields
-    assert_yaml_field "$E2E_QUEUE/queue/reports/ashigaru1_report.yaml" "status" "done"
+    assert_yaml_field "$E2E_QUEUE/queue/reports/member1_report.yaml" "status" "done"
 
-    # 8. Verify karo received report notification
+    # 8. Verify legend-sub-leader received report notification
     sleep 2
-    run assert_inbox_message_exists "$E2E_QUEUE/queue/inbox/karo.yaml" "ashigaru1" "report_received"
+    run assert_inbox_message_exists "$E2E_QUEUE/queue/inbox/legend-sub-leader.yaml" "member1" "report_received"
     assert_success
 }

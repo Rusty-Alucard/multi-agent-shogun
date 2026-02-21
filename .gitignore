@@ -66,8 +66,9 @@
 # Development tooling
 !Makefile
 
-# Config (sample files only, no secrets)
+# Config
 !config/
+!config/settings.yaml
 !config/ntfy_auth.env.sample
 
 # Templates

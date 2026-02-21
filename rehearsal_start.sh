@@ -599,11 +599,11 @@ get_prompt_color() {
         legend-sub-leader) echo "yellow" ;;
         member1)           echo "magenta" ;;
         member2)           echo "pink" ;;
-        member3)           echo "blue" ;;
+        member3)           echo "green" ;;
         member4)           echo "red" ;;
-        member5)           echo "green" ;;
+        member5)           echo "yellow" ;;
         member6)           echo "orange" ;;
-        member7)           echo "yellow" ;;
+        member7)           echo "blue" ;;
         balancer)          echo "pink" ;;
         *)                 echo "blue" ;;
     esac
@@ -620,11 +620,11 @@ get_persona_name() {
         legend-sub-leader) echo "しおりん" ;;
         member1)           echo "れにちゃん" ;;
         member2)           echo "ねねつん" ;;
-        member3)           echo "ひまり" ;;
+        member3)           echo "ありさ" ;;
         member4)           echo "あおい" ;;
-        member5)           echo "ありさ" ;;
+        member5)           echo "あん" ;;
         member6)           echo "せいら" ;;
-        member7)           echo "あん" ;;
+        member7)           echo "ひまり" ;;
         balancer)          echo "あーりん" ;;
         *)                 echo "$1" ;;
     esac
@@ -642,11 +642,11 @@ get_persona_style() {
         legend-sub-leader) echo "bg=yellow,fg=white,bold" ;;
         member1)           echo "bg=magenta,fg=white,bold" ;;
         member2)           echo "fg=colour205,bold" ;;
-        member3)           echo "fg=blue,bold" ;;
+        member3)           echo "fg=green,bold" ;;
         member4)           echo "fg=red,bold" ;;
-        member5)           echo "fg=green,bold" ;;
+        member5)           echo "fg=yellow,bold" ;;
         member6)           echo "fg=colour208,bold" ;;
-        member7)           echo "fg=yellow,bold" ;;
+        member7)           echo "fg=blue,bold" ;;
         balancer)          echo "bg=colour205,fg=white,bold" ;;
         *)                 echo "bold" ;;
     esac
@@ -659,7 +659,7 @@ done
 # モデル名設定（pane-border-format で常時表示するため）- 動的構築
 MODEL_NAMES=()
 for _ai in "${AGENT_IDS[@]}"; do
-    if [[ "$_ai" == "balancer" ]]; then
+    if [[ "$_ai" == "balancer" || "$_ai" == "member1" ]]; then
         MODEL_NAMES+=("Opus")
     elif [ "$FULLPOWER_MODE" = true ]; then
         MODEL_NAMES+=("Opus")

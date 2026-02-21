@@ -1223,6 +1223,53 @@ cp config/ntfy_auth.env.sample config/ntfy_auth.env
 
 ---
 
+## 🔄 Upstream同期（multi-agent-shogun）
+
+このリポジトリは [multi-agent-shogun](https://github.com/yohey-w/multi-agent-shogun) の**テーマ変更フォーク**です。upstream remote は設定済みです：
+
+```bash
+git remote -v
+# upstream  git@github.com:yohey-w/multi-agent-shogun.git (fetch)
+```
+
+### 同期手順
+
+```bash
+# 1. upstreamの最新を取得
+git fetch upstream
+
+# 2. マージ
+git merge upstream/main
+
+# 3. コンフリクト解消（主にロール名の機械的な置換）
+#    shogun → legend-leader, karo → legend-sub-leader,
+#    ashigaru → member, gunshi → balancer
+
+# 4. 生成ファイルの再ビルド
+bash scripts/build_instructions.sh
+
+# 5. テスト実行
+bats tests/*.bats tests/unit/*.bats
+
+# 6. マージコミット
+git add -A && git commit
+```
+
+### コンフリクト解消の置換表
+
+| upstream側の名前 | こちらでの名前 |
+|---|---|
+| `shogun` | `legend-leader` |
+| `karo` | `legend-sub-leader` |
+| `ashigaru` | `member` |
+| `gunshi` | `balancer` |
+| `shutsujin_departure` | `rehearsal_start` |
+| `shogun_to_karo` | `leader_to_sub` |
+
+コンフリクトの大半は識別子のリネームなので、ロジック変更はそのまま適用できます。
+
+---
+
 ## 🛠️ 上級者向け
 
 <details>

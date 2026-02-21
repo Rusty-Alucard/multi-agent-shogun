@@ -1252,6 +1252,53 @@ Priority: Token > Basic > None. If neither is set, no auth headers are sent (bac
 
 ---
 
+## Syncing with Upstream (multi-agent-shogun)
+
+This repository is a **themed fork** of [multi-agent-shogun](https://github.com/yohey-w/multi-agent-shogun). The upstream remote is already configured:
+
+```bash
+git remote -v
+# upstream  git@github.com:yohey-w/multi-agent-shogun.git (fetch)
+```
+
+### How to sync
+
+```bash
+# 1. Fetch latest changes from upstream
+git fetch upstream
+
+# 2. Merge into your branch
+git merge upstream/main
+
+# 3. Resolve conflicts (mostly mechanical — role name differences)
+#    shogun → legend-leader, karo → legend-sub-leader,
+#    ashigaru → member, gunshi → balancer
+
+# 4. Rebuild generated instruction files
+bash scripts/build_instructions.sh
+
+# 5. Run tests to verify
+bats tests/*.bats tests/unit/*.bats
+
+# 6. Commit the merge
+git add -A && git commit
+```
+
+### Conflict resolution tips
+
+| Upstream pattern | Replace with |
+|---|---|
+| `shogun` | `legend-leader` |
+| `karo` | `legend-sub-leader` |
+| `ashigaru` | `member` |
+| `gunshi` | `balancer` |
+| `shutsujin_departure` | `rehearsal_start` |
+| `shogun_to_karo` | `leader_to_sub` |
+
+Conflicts are primarily identifier renames — logic changes from upstream apply cleanly in most cases.
+
+---
+
 ## Advanced
 
 <details>

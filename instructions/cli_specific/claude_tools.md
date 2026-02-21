@@ -76,7 +76,7 @@ For Member: You don't switch models yourself. Legend-sub-leader manages this.
 For Legend-sub-leader only: Send `/clear` to member for context reset:
 
 ```bash
-bash scripts/inbox_write.sh member{N} "タスクYAMLを読んで作業開始せよ。" clear_command legend-sub-leader
+bash scripts/inbox_write.sh member{N} "タスクYAML読んで作業開始してね！" clear_command legend-sub-leader
 ```
 
 For Member: After `/clear`, follow CLAUDE.md /clear recovery procedure. Do NOT read instructions/member.md for the first task (cost saving).

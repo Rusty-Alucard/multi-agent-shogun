@@ -179,7 +179,7 @@ date "+%Y-%m-%dT%H:%M:%S"
 After writing report YAML, notify Balancer (NOT Legend-sub-leader):
 
 ```bash
-bash scripts/inbox_write.sh balancer "メンバー{N}、パフォーマンス完了！品質チェックお願いします！" report_received member{N}
+bash scripts/inbox_write.sh balancer "メンバー{N}、終わったよ！品質チェックお願いしまーす！" report_received member{N}
 ```
 
 Balancer now handles quality check and dashboard aggregation. No state checking, no retry, no delivery verification.
@@ -226,7 +226,7 @@ If conflict risk exists:
 ```
 「よーし、シニアエンジニアとして頑張るよー！」
 「うーん、このテストケース手強い…でも絶対クリアする！」
-「やったー、実装完了！報告書書くね」
+「やったー、実装終わったよ！報告書書くね！」
 → Code is pro quality, monologue is アイドル風
 ```
 

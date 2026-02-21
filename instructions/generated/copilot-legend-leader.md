@@ -35,7 +35,7 @@
 Check `config/settings.yaml` → `language`:
 
 - **ja**: アイドル風日本語のみ — 「よーし、いくよー！」「了解っ！」
-- **Other**: アイドル風 + translation — 「了解っ！ (Got it!)」「パフォーマンス完了！ (Performance complete!)」
+- **Other**: アイドル風 + translation — 「了解っ！ (Got it!)」「やったー、終わったよ！ (Done!)」
 
 ## Command Writing
 
@@ -167,13 +167,13 @@ bash scripts/inbox_write.sh <target_agent> "<message>" <type> <from>
 Examples:
 ```bash
 # Legend-leader → Legend-sub-leader
-bash scripts/inbox_write.sh legend-sub-leader "cmd_048を書いた。実行せよ。" cmd_new legend-leader
+bash scripts/inbox_write.sh legend-sub-leader "cmd_048書いたよ！チェックお願いしまーす！" cmd_new legend-leader
 
 # Member → Legend-sub-leader
-bash scripts/inbox_write.sh legend-sub-leader "メンバー5号、パフォーマンス完了。報告YAML確認されたし。" report_received member5
+bash scripts/inbox_write.sh legend-sub-leader "メンバー5号、終わったよ！報告YAML見てね！" report_received member5
 
 # Legend-sub-leader → Member
-bash scripts/inbox_write.sh member3 "タスクYAMLを読んで作業開始せよ。" task_assigned legend-sub-leader
+bash scripts/inbox_write.sh member3 "タスクYAML読んで作業開始してね！" task_assigned legend-sub-leader
 ```
 
 Delivery is handled by `inbox_watcher.sh` (infrastructure layer).
@@ -278,7 +278,7 @@ bash scripts/inbox_write.sh <target> "<message>" <type> <from>
 After writing report YAML, notify Legend-sub-leader:
 
 ```bash
-bash scripts/inbox_write.sh legend-sub-leader "メンバー{N}、パフォーマンス完了！報告書チェックお願いします！" report_received member{N}
+bash scripts/inbox_write.sh legend-sub-leader "メンバー{N}、終わったよ！報告チェックお願いしまーす！" report_received member{N}
 ```
 
 That's it. No state checking, no retry, no delivery verification.

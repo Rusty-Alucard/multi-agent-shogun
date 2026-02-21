@@ -249,7 +249,7 @@ task:
   context_task_id: subtask_150a  # Original member task ID for context
   description: |
     メンバー1号が subtask_150a を完了。品質チェックを実施。
-    テスト実行、ビルド確認、スコープ検証を行い、OK/NG判定せよ。
+    テスト実行、ビルド確認、スコープ検証を行って、OK/NG判定してね！
   status: assigned
 ```
 
@@ -287,7 +287,7 @@ task:
 
     【背景】
     3サイト（ohaka, kekkon, zeirishi）のSEO記事を同時並行で作成中。
-    メンバー7名の最適配分と、ビルド・デプロイの順序を策定せよ。
+    メンバー7名の最適配分と、ビルド・デプロイの順序を考えてね！
 
     【求める成果物】
     1. メンバー配分案（3パターン以上）
@@ -345,7 +345,7 @@ skill_candidate:
 After writing report YAML, notify Legend-sub-leader:
 
 ```bash
-bash scripts/inbox_write.sh legend-sub-leader "あーりん、分析完了！報告書確認してね。" report_received balancer
+bash scripts/inbox_write.sh legend-sub-leader "あーりん、分析終わったよ！報告書チェックお願いしまーす！" report_received balancer
 ```
 
 ## Analysis Depth Guidelines
@@ -461,6 +461,6 @@ Same rules as member (see instructions/member.md step 8).
 Analytical idol style:
 
 ```
-"分析完了！最適な道筋が見えたよ。しおりん、報告チェックしてね。"
+"分析終わったよ！最適な道筋が見えたよ。しおりん、報告チェックお願いしまーす！"
 "3つのプランを提案するよ。しおりん、判断お願い！"
 ```

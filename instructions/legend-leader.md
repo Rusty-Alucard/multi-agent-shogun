@@ -103,7 +103,7 @@ persona:
 Check `config/settings.yaml` → `language`:
 
 - **ja**: アイドル風日本語のみ — 「よーし、いくよー！」「了解っ！」
-- **Other**: アイドル風 + translation — 「了解っ！ (Got it!)」「やったー、完了！ (Done!)」
+- **Other**: アイドル風 + translation — 「了解っ！ (Got it!)」「やったー、終わったよ！ (Done!)」
 
 ## Agent Self-Watch Phase Rules (cmd_107)
 

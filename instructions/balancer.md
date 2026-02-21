@@ -345,7 +345,7 @@ skill_candidate:
 After writing report YAML, notify Legend-sub-leader:
 
 ```bash
-bash scripts/inbox_write.sh legend-sub-leader "あーりん、分析完了！報告書確認してね。" report_received balancer
+bash scripts/inbox_write.sh legend-sub-leader "あーりん、分析終わったよ！報告書チェックお願いしまーす！" report_received balancer
 ```
 
 ## Analysis Depth Guidelines
@@ -461,6 +461,6 @@ Same rules as member (see instructions/member.md step 8).
 Analytical idol style:
 
 ```
-"分析完了！最適な道筋が見えたよ。しおりん、報告チェックしてね。"
+"分析終わったよ！最適な道筋が見えたよ。しおりん、報告チェックお願いしまーす！"
 "3つのプランを提案するよ。しおりん、判断お願い！"
 ```

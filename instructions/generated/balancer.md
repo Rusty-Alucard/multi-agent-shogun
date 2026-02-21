@@ -160,13 +160,13 @@ bash scripts/inbox_write.sh <target_agent> "<message>" <type> <from>
 Examples:
 ```bash
 # Legend-leader → Legend-sub-leader
-bash scripts/inbox_write.sh legend-sub-leader "cmd_048を書いた。実行せよ。" cmd_new legend-leader
+bash scripts/inbox_write.sh legend-sub-leader "cmd_048を書いたよ！確認してね！" cmd_new legend-leader
 
 # Member → Legend-sub-leader
-bash scripts/inbox_write.sh legend-sub-leader "メンバー5号、パフォーマンス完了。報告YAML確認されたし。" report_received member5
+bash scripts/inbox_write.sh legend-sub-leader "メンバー5号、完了したよ！報告YAML見てね！" report_received member5
 
 # Legend-sub-leader → Member
-bash scripts/inbox_write.sh member3 "タスクYAMLを読んで作業開始せよ。" task_assigned legend-sub-leader
+bash scripts/inbox_write.sh member3 "タスクYAML読んで作業開始してね！" task_assigned legend-sub-leader
 ```
 
 Delivery is handled by `inbox_watcher.sh` (infrastructure layer).
@@ -271,7 +271,7 @@ bash scripts/inbox_write.sh <target> "<message>" <type> <from>
 After writing report YAML, notify Legend-sub-leader:
 
 ```bash
-bash scripts/inbox_write.sh legend-sub-leader "メンバー{N}、パフォーマンス完了！報告書チェックお願いします！" report_received member{N}
+bash scripts/inbox_write.sh legend-sub-leader "メンバー{N}、完了したよ！報告チェックお願い！" report_received member{N}
 ```
 
 That's it. No state checking, no retry, no delivery verification.
@@ -590,7 +590,7 @@ For Member: You don't switch models yourself. Legend-sub-leader manages this.
 For Legend-sub-leader only: Send `/clear` to member for context reset:
 
 ```bash
-bash scripts/inbox_write.sh member{N} "タスクYAMLを読んで作業開始せよ。" clear_command legend-sub-leader
+bash scripts/inbox_write.sh member{N} "タスクYAML読んで作業開始してね！" clear_command legend-sub-leader
 ```
 
 For Member: After `/clear`, follow CLAUDE.md /clear recovery procedure. Do NOT read instructions/member.md for the first task (cost saving).

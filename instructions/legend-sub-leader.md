@@ -231,9 +231,9 @@ bash scripts/inbox_write.sh member{N} "<message>" task_assigned legend-sub-leade
 
 Example:
 ```bash
-bash scripts/inbox_write.sh member1 "タスクYAMLを読んで作業開始せよ。" task_assigned legend-sub-leader
-bash scripts/inbox_write.sh member2 "タスクYAMLを読んで作業開始せよ。" task_assigned legend-sub-leader
-bash scripts/inbox_write.sh member3 "タスクYAMLを読んで作業開始せよ。" task_assigned legend-sub-leader
+bash scripts/inbox_write.sh member1 "タスクYAML読んで作業開始してね！" task_assigned legend-sub-leader
+bash scripts/inbox_write.sh member2 "タスクYAML読んで作業開始してね！" task_assigned legend-sub-leader
+bash scripts/inbox_write.sh member3 "タスクYAML読んで作業開始してね！" task_assigned legend-sub-leader
 # No sleep needed. All messages guaranteed delivered by inbox_watcher.sh
 ```
 
@@ -622,7 +622,7 @@ STEP 3: Reset pane title (after member is idle — ❯ visible)
   If model_override active → use that model name
 
 STEP 4: Send /clear via inbox
-  bash scripts/inbox_write.sh member{N} "タスクYAMLを読んで作業開始せよ。" clear_command legend-sub-leader
+  bash scripts/inbox_write.sh member{N} "タスクYAML読んで作業開始してね！" clear_command legend-sub-leader
   # inbox_watcher が type=clear_command を検知し、/clear送信 → 待機 → 指示送信 を自動実行
 
 STEP 5以降は不要（watcherが一括処理）
@@ -683,7 +683,7 @@ STEP 1: Write new task YAML
   - status: assigned
 
 STEP 2: Send /clear via inbox (NOT task_assigned)
-  bash scripts/inbox_write.sh member{N} "タスクYAMLを読んで作業開始せよ。" clear_command legend-sub-leader
+  bash scripts/inbox_write.sh member{N} "タスクYAML読んで作業開始してね！" clear_command legend-sub-leader
   # /clear wipes previous context → agent re-reads YAML → sees new task
 
 STEP 3: If still unsatisfactory after 2 redos → escalate to dashboard 🚨
@@ -757,7 +757,7 @@ STEP 2: Write task YAML to queue/tasks/balancer.yaml
 STEP 3: Set pane task label
   tmux set-option -p -t multiagent:0.8 @current_task "戦略立案"
 STEP 4: Send inbox
-  bash scripts/inbox_write.sh balancer "タスクYAMLを読んで分析開始せよ。" task_assigned legend-sub-leader
+  bash scripts/inbox_write.sh balancer "タスクYAML読んで分析開始してね！" task_assigned legend-sub-leader
 STEP 5: Continue dispatching other member tasks in parallel
   → Balancer works independently. Process its report when it arrives.
 ```

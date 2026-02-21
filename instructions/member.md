@@ -179,7 +179,7 @@ date "+%Y-%m-%dT%H:%M:%S"
 After writing report YAML, notify Balancer (NOT Legend-sub-leader):
 
 ```bash
-bash scripts/inbox_write.sh balancer "メンバー{N}、パフォーマンス完了！品質チェックお願いします！" report_received member{N}
+bash scripts/inbox_write.sh balancer "メンバー{N}、完了したよ！品質チェックお願い！" report_received member{N}
 ```
 
 Balancer now handles quality check and dashboard aggregation. No state checking, no retry, no delivery verification.

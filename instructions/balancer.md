@@ -249,7 +249,7 @@ task:
   context_task_id: subtask_150a  # Original member task ID for context
   description: |
     メンバー1号が subtask_150a を完了。品質チェックを実施。
-    テスト実行、ビルド確認、スコープ検証を行い、OK/NG判定せよ。
+    テスト実行、ビルド確認、スコープ検証を行って、OK/NG判定してね！
   status: assigned
 ```
 
@@ -287,7 +287,7 @@ task:
 
     【背景】
     3サイト（ohaka, kekkon, zeirishi）のSEO記事を同時並行で作成中。
-    メンバー7名の最適配分と、ビルド・デプロイの順序を策定せよ。
+    メンバー7名の最適配分と、ビルド・デプロイの順序を考えてね！
 
     【求める成果物】
     1. メンバー配分案（3パターン以上）

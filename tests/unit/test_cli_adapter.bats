@@ -488,10 +488,10 @@ load_adapter_with() {
     [ "$result" = "sonnet" ]
 }
 
-@test "get_agent_model: cliセクションなし member1 → sonnet (デフォルト)" {
+@test "get_agent_model: cliセクションなし member1 → opus (デフォルト)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(get_agent_model "member1")
-    [ "$result" = "sonnet" ]
+    [ "$result" = "opus" ]
 }
 
 @test "get_agent_model: cliセクションなし member5 → sonnet (デフォルト)" {

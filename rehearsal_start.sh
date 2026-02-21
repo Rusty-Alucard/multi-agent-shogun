@@ -93,8 +93,13 @@ generate_prompt() {
     local shell_type="$3"
 
     if [ "$shell_type" == "zsh" ]; then
-        # zsh用: %F{color}%B...%b%f 形式
-        echo "(%F{${color}}%B${label}%b%f) %F{green}%B%~%b%f%# "
+        # zsh用: %F{color}%B...%b%f 形式（orange/pinkは256色コード）
+        local zsh_color="$color"
+        case "$color" in
+            orange) zsh_color="208" ;;
+            pink)   zsh_color="205" ;;
+        esac
+        echo "(%F{${zsh_color}}%B${label}%b%f) %F{green}%B%~%b%f%# "
     else
         # bash用: \[\033[...m\] 形式
         local color_code
@@ -105,6 +110,8 @@ generate_prompt() {
             blue)    color_code="1;34" ;;
             magenta) color_code="1;35" ;;
             cyan)    color_code="1;36" ;;
+            orange)  color_code="38;5;208" ;;
+            pink)    color_code="38;5;205" ;;
             *)       color_code="1;37" ;;  # white (default)
         esac
         echo "(\[\033[${color_code}m\]${label}\[\033[0m\]) \[\033[1;32m\]\w\[\033[0m\]\$ "
@@ -577,15 +584,77 @@ tmux split-window -v
 # ペインラベル・エージェントID・色設定 — settings.yaml から動的に構築
 PANE_LABELS=("legend-sub-leader")
 AGENT_IDS=("legend-sub-leader")
-PANE_COLORS=("red")
+PANE_COLORS=("yellow")
 for _ai in $_MEMBER_IDS_STR; do
     PANE_LABELS+=("$_ai")
     AGENT_IDS+=("$_ai")
-    PANE_COLORS+=("blue")
 done
 PANE_LABELS+=("balancer")
 AGENT_IDS+=("balancer")
-PANE_COLORS+=("yellow")
+PANE_COLORS+=("pink")
+
+# メンバーカラー設定（プロンプト色）— bash 3.2互換のcase文ルックアップ
+get_prompt_color() {
+    case "$1" in
+        legend-sub-leader) echo "yellow" ;;
+        member1)           echo "magenta" ;;
+        member2)           echo "pink" ;;
+        member3)           echo "blue" ;;
+        member4)           echo "red" ;;
+        member5)           echo "green" ;;
+        member6)           echo "orange" ;;
+        member7)           echo "yellow" ;;
+        balancer)          echo "pink" ;;
+        *)                 echo "blue" ;;
+    esac
+}
+# PANE_COLORSを再構築（メンバーカラー対応）
+PANE_COLORS=()
+for _ai in "${AGENT_IDS[@]}"; do
+    PANE_COLORS+=("$(get_prompt_color "$_ai")")
+done
+
+# ペルソナ名設定（pane-border-format で常時表示するため）— bash 3.2互換
+get_persona_name() {
+    case "$1" in
+        legend-sub-leader) echo "しおりん" ;;
+        member1)           echo "れにちゃん" ;;
+        member2)           echo "ねねつん" ;;
+        member3)           echo "ひまり" ;;
+        member4)           echo "あおい" ;;
+        member5)           echo "ありさ" ;;
+        member6)           echo "せいら" ;;
+        member7)           echo "あん" ;;
+        balancer)          echo "あーりん" ;;
+        *)                 echo "$1" ;;
+    esac
+}
+PERSONA_NAMES=()
+for _ai in "${AGENT_IDS[@]}"; do
+    PERSONA_NAMES+=("$(get_persona_name "$_ai")")
+done
+
+# ペルソナスタイル設定（pane-border-format 用）— bash 3.2互換
+# legend枠（しおりん・れにちゃん・あーりん）: 背景色+白文字
+# メンバー枠: 文字色のみ
+get_persona_style() {
+    case "$1" in
+        legend-sub-leader) echo "bg=yellow,fg=white,bold" ;;
+        member1)           echo "bg=magenta,fg=white,bold" ;;
+        member2)           echo "fg=colour205,bold" ;;
+        member3)           echo "fg=blue,bold" ;;
+        member4)           echo "fg=red,bold" ;;
+        member5)           echo "fg=green,bold" ;;
+        member6)           echo "fg=colour208,bold" ;;
+        member7)           echo "fg=yellow,bold" ;;
+        balancer)          echo "bg=colour205,fg=white,bold" ;;
+        *)                 echo "bold" ;;
+    esac
+}
+PERSONA_STYLES=()
+for _ai in "${AGENT_IDS[@]}"; do
+    PERSONA_STYLES+=("$(get_persona_style "$_ai")")
+done
 
 # モデル名設定（pane-border-format で常時表示するため）- 動的構築
 MODEL_NAMES=()
@@ -635,22 +704,19 @@ fi
 
 for i in "${!AGENT_IDS[@]}"; do
     p=$((PANE_BASE + i))
-    tmux select-pane -t "multiagent:agents.${p}" -T "${MODEL_NAMES[$i]}"
+    tmux select-pane -t "multiagent:agents.${p}" -T "${PERSONA_NAMES[$i]}"
     tmux set-option -p -t "multiagent:agents.${p}" @agent_id "${AGENT_IDS[$i]}"
+    tmux set-option -p -t "multiagent:agents.${p}" @persona_name "${PERSONA_NAMES[$i]}"
+    tmux set-option -p -t "multiagent:agents.${p}" @persona_style "${PERSONA_STYLES[$i]}"
     tmux set-option -p -t "multiagent:agents.${p}" @model_name "${MODEL_NAMES[$i]}"
     tmux set-option -p -t "multiagent:agents.${p}" @current_task ""
     PROMPT_STR=$(generate_prompt "${PANE_LABELS[$i]}" "${PANE_COLORS[$i]}" "$SHELL_SETTING")
     tmux send-keys -t "multiagent:agents.${p}" "cd \"$(pwd)\" && export PS1='${PROMPT_STR}' && clear" Enter
 done
 
-# サブリーダー・バランサーペインの背景色（メンバーとの視覚的区別）
-# 注: グループセッションで背景色が引き継がれない問題があるため、コメントアウト（2026-02-14）
-# tmux select-pane -t "multiagent:agents.${PANE_BASE}" -P 'bg=#501515'          # サブリーダー: 赤
-# tmux select-pane -t "multiagent:agents.$((PANE_BASE+8))" -P 'bg=#454510'      # バランサー: 金
-
-# pane-border-format でモデル名を常時表示
+# pane-border-format でペルソナ名をメンバーカラーで常時表示
 tmux set-option -t multiagent -w pane-border-status top
-tmux set-option -t multiagent -w pane-border-format '#{?pane_active,#[reverse],}#[bold]#{@agent_id}#[default] (#{@model_name}) #{@current_task}'
+tmux set-option -t multiagent -w pane-border-format '#[#{@persona_style}] #{@persona_name} #[default](#{@model_name})#{?pane_active, ◀,} #{@current_task}'
 
 log_success "  └─ サブリーダー・メンバー・バランサーのステージ構築完了"
 echo ""

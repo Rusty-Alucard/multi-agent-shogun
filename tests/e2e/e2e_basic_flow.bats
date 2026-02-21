@@ -95,9 +95,9 @@ setup() {
         "cmd_test_001を発行した。" "cmd_new" "legend-leader"
 
     # 3. Send nudge to legend-sub-leader — legend-sub-leader reads inbox, sees cmd_new, decomposes
-    local legend-sub-leader_pane
-    legend-sub-leader_pane=$(pane_target 0)
-    send_to_pane "$legend-sub-leader_pane" "inbox1"
+    local legend_sub_leader_pane
+    legend_sub_leader_pane=$(pane_target 0)
+    send_to_pane "$legend_sub_leader_pane" "inbox1"
 
     # 4. Wait for legend-sub-leader to create subtask for member1
     run wait_for_file "$E2E_QUEUE/queue/tasks/member1.yaml" 20
@@ -122,14 +122,14 @@ setup() {
     cp "$PROJECT_ROOT/tests/e2e/fixtures/cmd_basic.yaml" \
        "$E2E_QUEUE/queue/leader_to_sub.yaml"
 
-    local legend-sub-leader_pane member1_pane
-    legend-sub-leader_pane=$(pane_target 0)
+    local legend_sub_leader_pane member1_pane
+    legend_sub_leader_pane=$(pane_target 0)
     member1_pane=$(pane_target 1)
 
     # 2. Trigger legend-sub-leader to decompose (inbox1 → process_inbox detects cmd_new → decompose)
     bash "$E2E_QUEUE/scripts/inbox_write.sh" "legend-sub-leader" \
         "cmd_test_001を発行した。" "cmd_new" "legend-leader"
-    send_to_pane "$legend-sub-leader_pane" "inbox1"
+    send_to_pane "$legend_sub_leader_pane" "inbox1"
 
     # 3. Wait for subtask creation
     run wait_for_file "$E2E_QUEUE/queue/tasks/member1.yaml" 20

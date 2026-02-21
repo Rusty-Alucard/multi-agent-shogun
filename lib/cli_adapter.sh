@@ -269,6 +269,7 @@ get_agent_model() {
                 legend-leader)         echo "opus" ;;
                 legend-sub-leader)           echo "sonnet" ;;
                 balancer)         echo "opus" ;;
+                member1)      echo "opus" ;;
                 member*)      echo "sonnet" ;;
                 *)              echo "sonnet" ;;
             esac

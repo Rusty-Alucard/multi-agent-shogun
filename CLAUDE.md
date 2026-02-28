@@ -302,9 +302,14 @@ When processing large datasets (30+ items requiring individual web search, API c
 タスクYAMLに `domain:` フィールドがある場合、作業開始前に `context/domains/{domain}.md` を読み込むこと。
 `project:` フィールドと併用可能（両方あれば両方読む）。
 
-利用可能ドメイン:
-- `recruitment-consulting` — 採用コンサル（プロセス設計、媒体選定、RPO）
-- `hrbp-coe` — HRBP/CoE（組織標準、制度設計、評価制度）
-- `employer-branding` — 採用広報・技術広報（プレゼンス向上）
-- `budget-finops` — 管理会計・Budget Planning・FP&A
-- `datamart-dashboard` — datamart設計、BI/可視化、経営ダッシュボード
+利用可能ドメイン（Legend-sub-leaderがタスク分解時に判定・付与）:
+
+| domain | 領域 | キーワード例 |
+|--------|------|------------|
+| `recruitment-consulting` | 採用コンサル | 媒体、スカウト、RPO、JD、エージェント、面接設計、採用プロセス |
+| `hrbp-coe` | HRBP/CoE | 等級、評価制度、報酬、グレード、コンピテンシー、制度設計、ポリシー |
+| `employer-branding` | 採用広報・技術広報 | テックブログ、登壇、EVP、SNS、採用ブランド、DevRel、認知度 |
+| `budget-finops` | 管理会計 | 予算、コスト、CPA、P&L、予実、フォーキャスト、ROI、人件費 |
+| `datamart-dashboard` | BI/可視化 | ダッシュボード、KPI可視化、mart、ETL、集計、レポート自動化 |
+
+Producerからドメイン判定の修正指摘があった場合、Legend-leaderがcmdを補足し、Legend-sub-leaderが `domain:` を修正して再割当すること。1つのcmdが複数ドメインにまたがる場合、サブタスクごとに異なる `domain:` を付与する。

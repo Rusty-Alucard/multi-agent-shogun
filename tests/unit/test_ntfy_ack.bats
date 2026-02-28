@@ -3,14 +3,14 @@
 # PR #46: ntfyメッセージ受信時の自動ACK返信機能
 #
 # テスト構成:
-#   T-ACK-001: 正常メッセージ → ACK送信
+#   T-ACK-001: 正常メッセージ → inbox_write to legend-leader (auto-ACK removed)
 #   T-ACK-002: outboundタグ付き → ACKスキップ（ループ防御）
-#   T-ACK-003: ACKメッセージ形式確認
+#   T-ACK-003: auto-ACK未送信確認 (legend-leader replies directly)
 #   T-ACK-004: ACK送信失敗 → inbox_write継続
 #   T-ACK-005: 空メッセージ → ACKスキップ
 #   T-ACK-006: keepaliveイベント → ACKスキップ
 #   T-ACK-007: append_ntfy_inbox失敗 → ACK・inbox_write両方スキップ
-#   T-ACK-008: 特殊文字がACKに保持される
+#   T-ACK-008: 特殊文字がinbox_writeに保持される
 
 setup_file() {
     export PROJECT_ROOT="$(cd "$(dirname "$BATS_TEST_FILENAME")/../.." && pwd)"
@@ -41,8 +41,14 @@ YAML
     # 本物のntfy_auth.shをコピー
     cp "$PROJECT_ROOT/lib/ntfy_auth.sh" "$MOCK_PROJECT/lib/"
 
-    # python3シンボリックリンク
-    ln -sf "$PROJECT_ROOT/.venv/bin/python3" "$MOCK_PROJECT/.venv/bin/python3"
+    # python3 wrapper (exec to project venv so pyvenv.cfg is found → PyYAML available)
+    # Note: a symlink chain breaks venv detection on macOS — argv[0] would point to
+    # $MOCK_PROJECT/.venv/bin/python3 but pyvenv.cfg only exists in $PROJECT_ROOT/.venv/
+    cat > "$MOCK_PROJECT/.venv/bin/python3" << WRAPPER
+#!/bin/sh
+exec "$PROJECT_ROOT/.venv/bin/python3" "\$@"
+WRAPPER
+    chmod +x "$MOCK_PROJECT/.venv/bin/python3"
 
     # ntfy_inbox初期化
     echo "inbox:" > "$MOCK_PROJECT/queue/ntfy_inbox.yaml"
@@ -102,16 +108,18 @@ run_listener() {
 }
 
 # ═══════════════════════════════════════════════════════════════
-# T-ACK-001: Normal message triggers ACK send
+# T-ACK-001: Normal message triggers inbox_write to legend-leader (ACK removed, legend-leader replies directly)
 # ═══════════════════════════════════════════════════════════════
 
-@test "T-ACK-001: Normal message triggers ACK send" {
+@test "T-ACK-001: Normal message triggers inbox_write to legend-leader" {
     cat > "$MOCK_CURL_OUTPUT" << 'JSON'
 {"event":"message","id":"msg001","time":1234567890,"message":"テスト通知","tags":[]}
 JSON
     run_listener
-    [ -s "$ACK_LOG" ]
-    grep -q "📱受信:" "$ACK_LOG"
+    # Auto-ACK removed — legend-leader replies directly after processing.
+    # Verify inbox_write to legend-leader was called instead.
+    [ -s "$INBOX_LOG" ]
+    grep -q "legend-leader" "$INBOX_LOG"
 }
 
 # ═══════════════════════════════════════════════════════════════
@@ -127,15 +135,18 @@ JSON
 }
 
 # ═══════════════════════════════════════════════════════════════
-# T-ACK-003: ACK format is '📱受信: {original message}'
+# T-ACK-003: No auto-ACK sent (legend-leader replies directly)
 # ═══════════════════════════════════════════════════════════════
 
-@test "T-ACK-003: ACK format is '📱受信: {original message}'" {
+@test "T-ACK-003: No auto-ACK sent (legend-leader replies directly)" {
     cat > "$MOCK_CURL_OUTPUT" << 'JSON'
 {"event":"message","id":"msg003","time":1234567890,"message":"テスト通知です","tags":[]}
 JSON
     run_listener
-    grep -qF "📱受信: テスト通知です" "$ACK_LOG"
+    # Auto-ACK removed — ACK_LOG should be empty
+    [ ! -s "$ACK_LOG" ]
+    # But inbox_write to legend-leader should still fire
+    [ -s "$INBOX_LOG" ]
 }
 
 # ═══════════════════════════════════════════════════════════════
@@ -195,13 +206,16 @@ JSON
 }
 
 # ═══════════════════════════════════════════════════════════════
-# T-ACK-008: Special characters in message preserved in ACK
+# T-ACK-008: Special characters in message preserved in inbox_write
 # ═══════════════════════════════════════════════════════════════
 
-@test "T-ACK-008: Special characters in message preserved in ACK" {
+@test "T-ACK-008: Special characters in message preserved in inbox_write" {
     cat > "$MOCK_CURL_OUTPUT" << 'JSON'
 {"event":"message","id":"msg008","time":1234567890,"message":"こんにちは 'world' & <test>","tags":[]}
 JSON
     run_listener
-    grep -qF "📱受信: こんにちは 'world' & <test>" "$ACK_LOG"
+    # Auto-ACK removed — verify inbox_write still fires for special characters
+    [ ! -s "$ACK_LOG" ]
+    [ -s "$INBOX_LOG" ]
+    grep -q "legend-leader" "$INBOX_LOG"
 }

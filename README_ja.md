@@ -30,6 +30,28 @@
 
 ---
 
+## クイックスタート
+
+**必要なもの:** tmux、bash 4+、以下のいずれか: [Claude Code](https://claude.ai/code) / Codex / Copilot / Kimi
+
+```bash
+git clone https://github.com/yohey-w/multi-agent-shogun
+cd multi-agent-shogun
+bash first_setup.sh          # 初回セットアップ: 設定・依存関係・MCP
+bash shutsujin_departure.sh  # 全エージェント起動
+```
+
+将軍ペインに命令を入力：
+
+> 「ユーザー認証の REST API を作って」
+
+将軍が委譲 → 家老が分解 → 足軽7体が並列実行。
+あとはダッシュボードを眺めるだけ。
+
+> **もっと詳しく知りたい方へ:** 以降のセクションでアーキテクチャ・設定・メモリ設計・Multi-CLI対応を解説しています。
+
+---
+
 ## これは何？
 
 **multi-agent-legend-leader** は、複数のAIコーディングCLIインスタンスを同時に実行し、戦国時代の軍制のように統率するシステムです。**Claude Code**、**OpenAI Codex**、**GitHub Copilot**、**Kimi Code** の4CLIに対応。
@@ -349,6 +371,7 @@ wsl --install
 | `install.bat` | Windows: WSL2 + Ubuntu のセットアップ | 初回のみ |
 | `first_setup.sh` | tmux、Node.js、Claude Code CLI のインストール + Memory MCP設定 | 初回のみ |
 | `rehearsal_start.sh` | tmuxセッション作成 + Claude Code起動 + 指示書読み込み + ntfyリスナー起動 | 毎日 |
+| `scripts/switch_cli.sh` | エージェントのCLI/モデルをライブ切替（settings.yaml → /exit → 再起動） | 必要時 |
 
 ### `install.bat` が自動で行うこと：
 - ✅ WSL2がインストールされているかチェック（未インストールなら案内）
@@ -770,17 +793,18 @@ bash scripts/ntfy_listener.sh
 ```
 ┌ member1 (Sonnet) VF requirements ─┬ member3 (Opus) API research ──────┐
 │                                      │                                     │
-│  Working on SayTask requirements     │  Researching REST API patterns      │
+│  SayTask要件定義中                   │  REST APIパターン調査中             │
 │                                      │                                     │
 ├ member2 (Sonnet) ─────────────────┼ member4 (Opus) DB schema design ──┤
 │                                      │                                     │
-│  (idle — waiting for assignment)     │  Designing database schema          │
+│  （待機中 — 割当待ち）               │  データベーススキーマ設計中         │
 │                                      │                                     │
 └──────────────────────────────────────┴─────────────────────────────────────┘
 ```
 
-- **作業中**: `member1 (Sonnet) VF requirements` — エージェント名、モデル、タスク概要
+- **作業中**: `member1 (Sonnet) VF requirements` — エージェント名、モデル（Thinkingインジケータ付き）、タスク概要
 - **待機中**: `member1 (Sonnet)` — モデル名のみ、タスクなし
+- **表示名**: Sonnet, Opus, Haiku, Codex, Spark — `+T` サフィックス = Extended Thinking有効
 - サブリーダーがタスク割当・完了時に自動更新
 - 9ペインを一目見れば、誰が何をしているか即座にわかる
 
@@ -921,6 +945,10 @@ SayTaskは個人の生産性を担当（キャプチャ → スケジュール �
 | バランサー | Sonnet 4.6 | 有効 | 深い分析・設計レビュー・アーキテクチャ評価 |
 | メンバー1-7 | Sonnet 4.6 | 有効 | 実装：コード・リサーチ・ファイル操作 |
 
+**Thinking制御**: `config/settings.yaml` でエージェントごとに `thinking: true/false` を設定可能。`thinking: false` の場合、`MAX_THINKING_TOKENS=0` で起動しExtended Thinkingを無効化。ペインボーダーにはThinking有効時に `+T` サフィックスが表示される（例: `Sonnet+T`、`Opus+T`）。
+
+**ライブモデル切替**: `/leader-model-switch` スキルで、システム全体を再起動せずに任意エージェントのCLI種別・モデル・Thinking設定を変更可能。詳細はスキルセクション参照。
+
 **認知的複雑さ**でのルーティングは2段階：**エージェントルーティング**（メンバーはL1-L3、バランサーはL4-L6）と **メンバー内のモデルルーティング**（`capability_tiers` でBloomレベルに応じて最適モデルを選択。下記「動的モデルルーティング」参照）。
 
 ### Bloom's Taxonomy → エージェントルーティング
@@ -1057,14 +1085,18 @@ tmux display-message -t "$TMUX_PANE" -p '#{@agent_id}'
 
 ### 同梱スキル（リポジトリにコミット済み）
 
-`skills/` ディレクトリに2つのスキルが同梱されています。どのユーザにも有用なセットアップユーティリティです：
+`skills/` ディレクトリにスキルが同梱されています。どのユーザにも有用なユーティリティです：
 
 | スキル | 説明 |
 |--------|------|
+| `/skill-creator` | スキル作成のテンプレート・ガイド |
+| `/leader-agent-status` | 全エージェントの稼働/待機状態をタスク・inbox情報付きで表示 |
 | `/leader-model-list` | 全CLIツール × モデル × サブスクリプション × Bloom上限の参照テーブル |
 | `/leader-bloom-config` | 対話式設定: 2つの質問に答えるだけで `capability_tiers` YAMLを生成 |
+| `/leader-model-switch` | ライブCLI/モデル切替: settings.yaml更新 → `/exit` → 正しいフラグで再起動。Thinking ON/OFF制御も対応 |
+| `/leader-readme-sync` | README.md と README_ja.md の同期 |
 
-これらは意図的にシンプルに設計されています — システムの設定を助けるものであり、業務を代行するものではありません。
+システムの設定・運用を支援するスキルです。個人のワークフロースキルはボトムアップ発見プロセスで有機的に成長します。
 
 ### スキルの思想
 
@@ -1428,6 +1460,7 @@ multi-agent-legend-leader/
 │   ├── agent_status.sh       # 全エージェントの稼働/待機状態を表示
 │   ├── inbox_write.sh        # エージェントinboxへのメッセージ書き込み
 │   ├── inbox_watcher.sh      # inotifywaitでinbox変更を監視
+│   ├── switch_cli.sh         # ライブCLI/モデル切替（/exit → 再起動）
 │   ├── ntfy.sh               # スマホにプッシュ通知を送信
 │   └── ntfy_listener.sh      # スマホからのメッセージをストリーミング受信
 │
@@ -1459,6 +1492,14 @@ multi-agent-legend-leader/
 │   ├── integ_code.md         # 統合: コードレビュー
 │   ├── integ_analysis.md     # 統合: 分析
 │   └── context_template.md   # 汎用7セクション プロジェクトコンテキスト
+│
+├── skills/                   # 再利用可能スキル（リポジトリにコミット済み）
+│   ├── skill-creator/        # スキル作成テンプレート
+│   ├── leader-agent-status/  # エージェント稼働状態表示
+│   ├── leader-model-list/    # モデル能力参照テーブル
+│   ├── leader-bloom-config/  # Bloom階層設定ツール
+│   ├── leader-model-switch/  # ライブCLI/モデル切替
+│   └── leader-readme-sync/   # README同期
 │
 ├── memory/                   # Memory MCP保存場所
 ├── dashboard.md              # リアルタイム状況一覧

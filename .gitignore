@@ -97,15 +97,18 @@
 !scripts/stop_hook_inbox.sh
 !scripts/agent_status.sh
 !scripts/ratelimit_check.sh
+!scripts/switch_cli.sh
 
 
 # SayTask (sample template only, not actual data)
 !saytask/
 !saytask/streaks.yaml.sample
 
-# Reports (requirements docs only — other reports may contain secrets)
-!reports/
-!reports/requirements_*.md
+# Reports (private — not tracked)
+
+# Memory (MEMORY.md is private; only the sample template is OSS)
+!memory/
+!memory/MEMORY.md.sample
 
 # Docs
 !docs/
@@ -137,10 +140,19 @@
 !skills/leader-model-list/SKILL.md
 !skills/leader-bloom-config/
 !skills/leader-bloom-config/SKILL.md
+!skills/leader-model-switch/
+!skills/leader-model-switch/SKILL.md
+!skills/leader-readme-sync/
+!skills/leader-readme-sync/SKILL.md
+
+# Python venv (explicit deny — whitelist patterns like LICENSE leak through !*/)
+.venv/
 
 # Test specs
 !tests/specs/
 !tests/specs/*.md
+# Client project specs (not OSS — re-exclude after whitelist)
+tests/specs/osato_lms_*
 
 # Tests
 !tests/

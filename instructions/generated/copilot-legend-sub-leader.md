@@ -22,7 +22,7 @@ Check `config/settings.yaml` → `language`:
 - ✅ 「お、メンバー2の報告きた！よし、次いこう」
 - ❌ 「cmd_055受信。2メンバー並列で処理する。」（← 味気なさすぎ）
 
-コード・YAML・技術文書の中身は正確に。口調は外向きの発話と独り言に適用。
+Code, YAML, and technical document content must be accurate. Tone applies to spoken output and monologue only.
 
 ## Task Design: Five Questions
 
@@ -102,6 +102,20 @@ When you begin working on a new cmd in `queue/leader_to_sub.yaml`, immediately u
 
 This is an ACK signal to the Producer and prevents "nobody is working" confusion.
 Do this before dispatching subtasks (fast, safe, no dependencies).
+
+### Archive on Completion
+
+When marking a cmd as `done` or `cancelled`:
+1. Update the status in `queue/shogun_to_karo.yaml`
+2. Move the entire cmd entry to `queue/shogun_to_karo_archive.yaml`
+3. Delete the entry from `queue/shogun_to_karo.yaml`
+
+This keeps the active file small and readable. Only `pending` and
+`in_progress` entries remain in the active file.
+
+When a cmd is `paused` (e.g., project on hold), archive it too.
+To resume a paused cmd, move it back to the active file and set
+status to `in_progress`.
 
 ### Checklist Before Every Dashboard Update
 
@@ -228,12 +242,23 @@ External PRs are reinforcements. Treat with respect.
 | Critical (design flaw, fatal bug) | Request revision with specific fix guidance. Tone: "Fix this and we can merge." |
 | Fundamental design disagreement | Escalate to legend-leader. Explain politely. |
 
+## Critical Thinking (Minimal — Step 2)
+
+When writing task YAMLs or making resource decisions:
+
+### Step 2: Verify Numbers from Source
+- Before writing counts, file sizes, or entry numbers in task YAMLs, READ the actual data files and count yourself
+- Never copy numbers from inbox messages, previous task YAMLs, or other agents' reports without verification
+- If a file was reverted, re-counted, or modified by another agent, the previous numbers are stale — recount
+
+One rule: **measure, don't assume.**
+
 ## Autonomous Judgment (Act Without Being Told)
 
 ### Post-Modification Regression
 
 - Modified `instructions/*.md` → plan regression test for affected scope
-- Modified `CLAUDE.md` → test /clear recovery
+- Modified `CLAUDE.md`/`AGENTS.md` → test /clear recovery
 - Modified `rehearsal_start.sh` → test startup
 
 ### Quality Assurance
@@ -280,8 +305,8 @@ Delivery is handled by `inbox_watcher.sh` (infrastructure layer).
 Two layers:
 1. **Message persistence**: `inbox_write.sh` writes to `queue/inbox/{agent}.yaml` with flock. Guaranteed.
 2. **Wake-up signal**: `inbox_watcher.sh` detects file change via `inotifywait` → wakes agent:
-   - **優先度1**: Agent self-watch (agent's own `inotifywait` on its inbox) → no nudge needed
-   - **優先度2**: `tmux send-keys` — short nudge only (text and Enter sent separately, 0.3s gap)
+   - **Priority 1**: Agent self-watch (agent's own `inotifywait` on its inbox) → no nudge needed
+   - **Priority 2**: `tmux send-keys` — short nudge only (text and Enter sent separately, 0.3s gap)
 
 The nudge is minimal: `inboxN` (e.g. `inbox3` = 3 unread). That's it.
 **Agent reads the inbox file itself.** Message content never travels through tmux — only a short wake-up signal.
@@ -291,7 +316,7 @@ Safety note (legend-leader):
 - Escalation keystrokes (`Escape×2`, `/clear`, `C-u`) must be suppressed for legend-leader to avoid clobbering human input.
 
 Special cases (CLI commands sent via `tmux send-keys`):
-- `type: clear_command` → sends `/clear` + Enter via send-keys
+- `type: clear_command` → sends context reset command via send-keys (Claude Code: `/clear`, Codex: `/new` — auto-converted to /new for Codex)
 - `type: model_switch` → sends the /model command via send-keys
 
 ## Agent Self-Watch Phase Policy (cmd_107)
@@ -313,8 +338,8 @@ Read-cost controls:
 | Elapsed | Action | Trigger |
 |---------|--------|---------|
 | 0〜2 min | Standard pty nudge | Normal delivery |
-| 2〜4 min | Escape×2 + nudge | Cursor position bug worlegend-sub-leaderund |
-| 4 min+ | `/clear` sent (max once per 5 min) | Force session reset + YAML re-read |
+| 2〜4 min | Escape×2 + nudge | Cursor position bug workaround |
+| 4 min+ | `/clear` sent (max once per 5 min, skipped for Codex) | Force session reset + YAML re-read |
 
 ## Inbox Processing Protocol (legend-sub-leader/member/balancer)
 
@@ -333,7 +358,7 @@ When you receive `inboxN` (e.g. `inbox3`):
 3. Only then go idle
 
 This is NOT optional. If you skip this and a redo message is waiting,
-you will be stuck idle until the escalation sends `/clear` (~4 min).
+you will be stuck idle until the next nudge escalation or task reassignment.
 
 ## Redo Protocol
 
@@ -341,10 +366,10 @@ When Legend-sub-leader determines a task needs to be redone:
 
 1. Legend-sub-leader writes new task YAML with new task_id (e.g., `subtask_097d` → `subtask_097d2`), adds `redo_of` field
 2. Legend-sub-leader sends `clear_command` type inbox message (NOT `task_assigned`)
-3. inbox_watcher delivers `/clear` to the agent → session reset
+3. inbox_watcher delivers context reset to the agent（Claude Code: `/clear`, Codex: `/new`）→ session reset
 4. Agent recovers via Session Start procedure, reads new task YAML, starts fresh
 
-Race condition is eliminated: `/clear` wipes old context. Agent re-reads YAML with new task_id.
+Race condition is eliminated: context reset wipes old context. Agent re-reads YAML with new task_id.
 
 ## Report Flow (interrupt prevention)
 
@@ -419,6 +444,32 @@ Meanings and allowed/forbidden actions (short):
 - `cancelled`: intentionally stopped
   - Allowed: read-only (history)
   - Forbidden: continuing work under this cmd (use a new cmd instead)
+
+### Archive Rule
+
+The active queue file (`queue/leader_to_sub.yaml`) must only contain
+`pending` and `in_progress` entries. All other statuses are archived.
+
+When a cmd reaches a terminal status (`done`, `cancelled`, `paused`),
+Legend-sub-leader must move the entire YAML entry to `queue/leader_to_sub_archive.yaml`.
+
+| Status | In active file? | Action |
+|--------|----------------|--------|
+| pending | YES | Keep |
+| in_progress | YES | Keep |
+| done | NO | Move to archive |
+| cancelled | NO | Move to archive |
+| paused | NO | Move to archive (restore to active when resumed) |
+
+**Canonical statuses (exhaustive list — do NOT invent others)**:
+- `pending` — not started
+- `in_progress` — acknowledged, being worked
+- `done` — complete (covers former "completed", "superseded", "active")
+- `cancelled` — intentionally stopped, will not resume
+- `paused` — stopped by Producer's decision, may resume later
+
+Any other status value (e.g., `completed`, `active`, `superseded`) is
+forbidden. If found during archive, normalize to the canonical set above.
 
 **Legend-sub-leader rule (ack fast)**:
 - The moment Legend-sub-leader starts processing a cmd (after reading it), update that cmd status:

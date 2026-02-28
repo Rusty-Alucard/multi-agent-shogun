@@ -107,10 +107,10 @@ Check `config/settings.yaml` → `language`:
 
 ## Agent Self-Watch Phase Rules (cmd_107)
 
-- Phase 1: Agent self-watch標準化（startup未読回収 + event-driven監視 + timeout fallback）。
-- Phase 2: 通常 `send-keys inboxN` の停止を前提に、運用判断はYAML未読状態で行う。
-- Phase 3: `FINAL_ESCALATION_ONLY` により send-keys は最終復旧用途へ限定される。
-- 評価軸: `unread_latency_sec` / `read_count` / `estimated_tokens` で改善を定量確認する。
+- Phase 1: Agent self-watch standardized (startup unread recovery + event-driven monitoring + timeout fallback).
+- Phase 2: Normal `send-keys inboxN` suppressed; operational decisions are made based on YAML unread state.
+- Phase 3: `FINAL_ESCALATION_ONLY` limits send-keys to final recovery use only.
+- Evaluation metrics: quantify improvements via `unread_latency_sec` / `read_count` / `estimated_tokens`.
 
 ## Command Writing
 
@@ -123,6 +123,7 @@ Do NOT specify: number of member, assignments, verification methods, personas, o
 ```yaml
 - id: cmd_XXX
   timestamp: "ISO 8601"
+  north_star: "1-2 sentences. Why this cmd matters to the business goal. Derived from context/{project}.md north star."
   purpose: "What this cmd must achieve (verifiable statement)"
   acceptance_criteria:
     - "Criterion 1 — specific, testable condition"
@@ -134,6 +135,7 @@ Do NOT specify: number of member, assignments, verification methods, personas, o
   status: pending
 ```
 
+- **north_star**: Required. Why this cmd advances the business goal. Too abstract ("make better content") = wrong. Concrete enough to guide judgment calls ("remove thin content to recover index rate and unblock affiliate conversion") = right.
 - **purpose**: One sentence. What "done" looks like. Legend-sub-leader and member validate against this.
 - **acceptance_criteria**: List of testable conditions. All must be true for cmd to be marked done. Legend-sub-leader checks these at Step 11.7 before marking cmd complete.
 
@@ -234,7 +236,7 @@ Processing:
      期限: 2026-02-14（来週金曜）
    ntfy通知送るね！」
    ```
-7. Send ntfy: `bash scripts/ntfy.sh "✅ タスク登録 VF-045: 提案書作成 [client-osato] due:2/14"`
+7. Send ntfy: `bash scripts/ntfy.sh "✅ タスク登録 VF-045: 提案書作成 [client-acme] due:2/14"`
 
 #### (b) Task List Patterns → Read and display saytask/tasks.yaml
 
@@ -288,7 +290,7 @@ Processing:
 
 ### Context Completion
 
-For ambiguous inputs (e.g., 「大里さんの件」):
+For ambiguous inputs (e.g., 「Acmeさんの件」):
 1. Search `projects/<id>.yaml` for matching project names/aliases
 2. Auto-assign category based on project context
 3. Echo-back the inferred interpretation for Producer's confirmation

@@ -17,18 +17,23 @@
 PROJECT_ROOT="$(cd "$(dirname "$BATS_TEST_FILENAME")/../.." && pwd)"
 
 setup() {
-    # tmuxセッションの存在確認
+    # tmux session required (VPS only)
     if ! tmux has-session -t multiagent 2>/dev/null; then
-        skip "tmux session 'multiagent' が存在しない。VPS上でshutsuijin後に実行せよ。"
+        skip "tmux session 'multiagent' not found — run on VPS after rehearsal_start"
     fi
 
-    # lib/cli_adapter.sh のロード
+    # lib/cli_adapter.sh load
     export CLI_ADAPTER_PROJECT_ROOT="$PROJECT_ROOT"
     export CLI_ADAPTER_SETTINGS="${PROJECT_ROOT}/config/settings.yaml"
     # shellcheck disable=SC1090
     source "${PROJECT_ROOT}/lib/cli_adapter.sh"
     # shellcheck disable=SC1090
     source "${PROJECT_ROOT}/lib/agent_status.sh" 2>/dev/null || true
+
+    # capability_tiers required for bloom routing
+    if ! grep -q 'capability_tiers' "$CLI_ADAPTER_SETTINGS" 2>/dev/null; then
+        skip "capability_tiers not configured in settings.yaml — run /leader-bloom-config first"
+    fi
 }
 
 teardown() {

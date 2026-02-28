@@ -393,9 +393,17 @@ dump_watcher_log() {
         > "$log_file" 2>&1 &
     watcher_pid=$!
 
-    # 6. Verify that inbox_watcher created the initial idle flag
-    sleep 2
-    if [ ! -f "$flag_dir/shogun_idle_member1" ]; then
+    # 6. Verify that inbox_watcher created the initial idle flag (check log, not file —
+    #    the flag is transient: created at startup, then deleted when nudge is sent)
+    sleep 3
+    local attempt
+    for attempt in 1 2 3; do
+        if grep -q "Created initial idle flag for member1" "$log_file" 2>/dev/null; then
+            break
+        fi
+        sleep 2
+    done
+    if ! grep -q "Created initial idle flag for member1" "$log_file" 2>/dev/null; then
         echo "FAIL: inbox_watcher did not create initial idle flag" >&2
         dump_watcher_log "$log_file"
         stop_inbox_watcher "$watcher_pid"
@@ -403,7 +411,7 @@ dump_watcher_log() {
         return 1
     fi
 
-    # 7. Verify initial flag creation logged
+    # 7. Verify initial flag creation logged (redundant with step 6 but kept for assert_success)
     run grep "Created initial idle flag for member1" "$log_file"
     if [ "$status" -ne 0 ]; then
         dump_watcher_log "$log_file"

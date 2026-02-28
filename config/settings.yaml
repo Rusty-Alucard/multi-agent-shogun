@@ -1,0 +1,57 @@
+# multi-agent-idol 設定ファイル
+
+# 言語設定
+# ja: 日本語（アイドル風日本語のみ、併記なし）
+# en: 英語（アイドル風日本語 + 英訳併記）
+# その他の言語コード（es, zh, ko, fr, de 等）も対応
+language: ja
+
+# シェル設定
+# bash: bash用プロンプト（デフォルト）
+# zsh: zsh用プロンプト
+shell: bash
+
+# スキル設定
+skill:
+  # スキル保存先（スキル名に idol- プレフィックスを付けて保存）
+  save_path: "~/.claude/skills/"
+
+  # ローカルスキル保存先（このプロジェクト専用）
+  local_path: "/Users/kamiya/workspace/multi-agent-idol/skills/"
+
+# メンバー構成
+# pane: tmuxペイン番号 (multiagent:0.{pane})
+members:
+  member1:
+    name: れにちゃん
+    model: opus
+    pane: 1
+  member2:
+    name: ねねつん
+    model: sonnet
+    pane: 2
+  member3:
+    name: ありさ
+    model: sonnet
+    pane: 3
+  member4:
+    name: あおい
+    model: sonnet
+    pane: 4
+  member5:
+    name: あんちゃん
+    model: sonnet
+    pane: 5
+  member6:
+    name: せいら
+    model: sonnet
+    pane: 6
+  member7:
+    name: ひまり
+    model: sonnet
+    pane: 7
+
+# ログ設定
+logging:
+  level: info  # debug | info | warn | error
+  path: "/Users/kamiya/workspace/multi-agent-idol/logs/"

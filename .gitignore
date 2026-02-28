@@ -75,9 +75,11 @@
 !templates/
 !templates/**
 
-# Context README
+# Context
 !context/
 !context/README.md
+!context/domains/
+!context/domains/*.md
 
 # Python venv
 !requirements.txt

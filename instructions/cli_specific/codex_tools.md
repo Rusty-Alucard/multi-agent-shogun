@@ -216,7 +216,7 @@ Use `/model` to switch models during a session (includes reasoning effort settin
 
 ### Legend-leader System
 
-Model is set by `build_cli_command()` in cli_adapter.sh based on settings.yaml. Karo cannot dynamically switch Codex models via inbox (no `/model` send-keys equivalent in exec mode).
+Model is set by `build_cli_command()` in cli_adapter.sh based on settings.yaml. Legend-sub-leader cannot dynamically switch Codex models via inbox (no `/model` send-keys equivalent in exec mode).
 
 ## Limitations (vs Claude Code)
 

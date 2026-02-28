@@ -142,79 +142,79 @@ load_adapter_with() {
 
 # --- 正常系 ---
 
-@test "get_cli_type: cliセクションなし → claude (後方互換)" {
+@test "get_cli_type: no section → claude (backward compat)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(get_cli_type "legend-leader")
     [ "$result" = "claude" ]
 }
 
-@test "get_cli_type: claude only設定 → claude" {
+@test "get_cli_type: claude only config → claude" {
     load_adapter_with "${TEST_TMP}/settings_claude_only.yaml"
     result=$(get_cli_type "member1")
     [ "$result" = "claude" ]
 }
 
-@test "get_cli_type: mixed設定 legend-leader → claude" {
+@test "get_cli_type: mixed config legend-leader → claude" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
     result=$(get_cli_type "legend-leader")
     [ "$result" = "claude" ]
 }
 
-@test "get_cli_type: mixed設定 member5 → codex" {
+@test "get_cli_type: mixed config member5 → codex" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
     result=$(get_cli_type "member5")
     [ "$result" = "codex" ]
 }
 
-@test "get_cli_type: mixed設定 member7 → copilot" {
+@test "get_cli_type: mixed config member7 → copilot" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
     result=$(get_cli_type "member7")
     [ "$result" = "copilot" ]
 }
 
-@test "get_cli_type: mixed設定 member1 → claude (個別設定)" {
+@test "get_cli_type: mixed config member1 → claude (per-agent config)" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
     result=$(get_cli_type "member1")
     [ "$result" = "claude" ]
 }
 
-@test "get_cli_type: 文字列形式 member5 → codex" {
+@test "get_cli_type: string format member5 → codex" {
     load_adapter_with "${TEST_TMP}/settings_string_agents.yaml"
     result=$(get_cli_type "member5")
     [ "$result" = "codex" ]
 }
 
-@test "get_cli_type: 文字列形式 member7 → copilot" {
+@test "get_cli_type: string format member7 → copilot" {
     load_adapter_with "${TEST_TMP}/settings_string_agents.yaml"
     result=$(get_cli_type "member7")
     [ "$result" = "copilot" ]
 }
 
-@test "get_cli_type: kimi設定 member3 → kimi" {
+@test "get_cli_type: kimi config member3 → kimi" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
     result=$(get_cli_type "member3")
     [ "$result" = "kimi" ]
 }
 
-@test "get_cli_type: kimi設定 member4 → kimi (モデル指定なし)" {
+@test "get_cli_type: kimi config member4 → kimi (no model specified)" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
     result=$(get_cli_type "member4")
     [ "$result" = "kimi" ]
 }
 
-@test "get_cli_type: kimiデフォルト設定 → kimi" {
+@test "get_cli_type: kimi default config → kimi" {
     load_adapter_with "${TEST_TMP}/settings_kimi_default.yaml"
     result=$(get_cli_type "member1")
     [ "$result" = "kimi" ]
 }
 
-@test "get_cli_type: 未定義agent → default継承" {
+@test "get_cli_type: undefined agent → inherited default" {
     load_adapter_with "${TEST_TMP}/settings_codex_default.yaml"
     result=$(get_cli_type "member3")
     [ "$result" = "codex" ]
 }
 
-@test "get_cli_type: 空agent_id → claude" {
+@test "get_cli_type: empty agent_id → claude" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
     result=$(get_cli_type "")
     [ "$result" = "claude" ]
@@ -222,7 +222,7 @@ load_adapter_with() {
 
 # --- 全member パターン ---
 
-@test "get_cli_type: mixed設定 member1-8全パターン" {
+@test "get_cli_type: mixed config member1-8 all patterns" {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
     [ "$(get_cli_type member1)" = "claude" ]
     [ "$(get_cli_type member2)" = "claude" ]
@@ -236,31 +236,31 @@ load_adapter_with() {
 
 # --- エラー系 ---
 
-@test "get_cli_type: 不正CLI名 → claude フォールバック" {
+@test "get_cli_type: invalid CLI name → claude fallback" {
     load_adapter_with "${TEST_TMP}/settings_invalid_cli.yaml"
     result=$(get_cli_type "member1")
     [ "$result" = "claude" ]
 }
 
-@test "get_cli_type: 不正default → claude フォールバック" {
+@test "get_cli_type: invalid default → claude fallback" {
     load_adapter_with "${TEST_TMP}/settings_invalid_cli.yaml"
     result=$(get_cli_type "legend-sub-leader")
     [ "$result" = "claude" ]
 }
 
-@test "get_cli_type: 空YAMLファイル → claude" {
+@test "get_cli_type: empty YAML file → claude" {
     load_adapter_with "${TEST_TMP}/settings_empty.yaml"
     result=$(get_cli_type "legend-leader")
     [ "$result" = "claude" ]
 }
 
-@test "get_cli_type: YAML構文エラー → claude" {
+@test "get_cli_type: YAML syntax error → claude" {
     load_adapter_with "${TEST_TMP}/settings_broken.yaml"
     result=$(get_cli_type "member1")
     [ "$result" = "claude" ]
 }
 
-@test "get_cli_type: 存在しないファイル → claude" {
+@test "get_cli_type: nonexistent file → claude" {
     load_adapter_with "/nonexistent/path/settings.yaml"
     result=$(get_cli_type "legend-leader")
     [ "$result" = "claude" ]
@@ -279,7 +279,7 @@ load_adapter_with() {
 @test "build_cli_command: codex + default model → codex --model sonnet ..." {
     load_adapter_with "${TEST_TMP}/settings_mixed.yaml"
     result=$(build_cli_command "member5")
-    [ "$result" = "codex --model sonnet --dangerously-bypass-approvals-and-sandbox --no-alt-screen" ]
+    [ "$result" = "codex --model sonnet --search --dangerously-bypass-approvals-and-sandbox --no-alt-screen" ]
 }
 
 @test "build_cli_command: copilot → copilot --yolo" {
@@ -294,19 +294,19 @@ load_adapter_with() {
     [ "$result" = "kimi --yolo --model k2.5" ]
 }
 
-@test "build_cli_command: kimi (モデル指定なし) → kimi --yolo --model k2.5" {
+@test "build_cli_command: kimi (no model specified) → kimi --yolo --model k2.5" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
     result=$(build_cli_command "member4")
     [ "$result" = "kimi --yolo --model k2.5" ]
 }
 
-@test "build_cli_command: cliセクションなし → claude フォールバック" {
+@test "build_cli_command: no section → claude fallback" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(build_cli_command "member1")
     [[ "$result" == claude*--dangerously-skip-permissions ]]
 }
 
-@test "build_cli_command: settings読取失敗 → claude フォールバック" {
+@test "build_cli_command: settings read failure → claude fallback" {
     load_adapter_with "/nonexistent/settings.yaml"
     result=$(build_cli_command "member1")
     [[ "$result" == claude*--dangerously-skip-permissions ]]
@@ -358,19 +358,19 @@ load_adapter_with() {
     [ "$result" = "instructions/generated/kimi-legend-leader.md" ]
 }
 
-@test "get_instruction_file: cli_type引数で明示指定 (codex)" {
+@test "get_instruction_file: cli_type arg explicit override (codex)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(get_instruction_file "legend-leader" "codex")
     [ "$result" = "instructions/codex-legend-leader.md" ]
 }
 
-@test "get_instruction_file: cli_type引数で明示指定 (copilot)" {
+@test "get_instruction_file: cli_type arg explicit override (copilot)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(get_instruction_file "legend-sub-leader" "copilot")
     [ "$result" = ".github/copilot-instructions-legend-sub-leader.md" ]
 }
 
-@test "get_instruction_file: 全CLI × 全role組み合わせ" {
+@test "get_instruction_file: all CLI x role combinations" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     # claude
     [ "$(get_instruction_file legend-leader claude)" = "instructions/legend-leader.md" ]
@@ -390,7 +390,7 @@ load_adapter_with() {
     [ "$(get_instruction_file member7 kimi)" = "instructions/generated/kimi-member.md" ]
 }
 
-@test "get_instruction_file: 不明なagent_id → 空文字 + return 1" {
+@test "get_instruction_file: unknown agent_id → empty string + return 1" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     run get_instruction_file "unknown_agent"
     [ "$status" -eq 1 ]
@@ -400,27 +400,27 @@ load_adapter_with() {
 # validate_cli_availability テスト
 # =============================================================================
 
-@test "validate_cli_availability: claude → 0 (インストール済み)" {
+@test "validate_cli_availability: claude → 0 (installed)" {
     command -v claude >/dev/null 2>&1 || skip "claude not installed (CI environment)"
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     run validate_cli_availability "claude"
     [ "$status" -eq 0 ]
 }
 
-@test "validate_cli_availability: 不正CLI名 → 1 + エラーメッセージ" {
+@test "validate_cli_availability: invalid CLI name → 1 + error message" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     run validate_cli_availability "invalid_type"
     [ "$status" -eq 1 ]
     [[ "$output" == *"Unknown CLI type"* ]]
 }
 
-@test "validate_cli_availability: 空文字 → 1" {
+@test "validate_cli_availability: empty string → 1" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     run validate_cli_availability ""
     [ "$status" -eq 1 ]
 }
 
-@test "validate_cli_availability: codex mock (PATH操作)" {
+@test "validate_cli_availability: codex mock (PATH override)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     # モックcodexコマンドを作成
     mkdir -p "${TEST_TMP}/bin"
@@ -430,7 +430,7 @@ load_adapter_with() {
     [ "$status" -eq 0 ]
 }
 
-@test "validate_cli_availability: copilot mock (PATH操作)" {
+@test "validate_cli_availability: copilot mock (PATH override)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     mkdir -p "${TEST_TMP}/bin"
     echo '#!/bin/bash' > "${TEST_TMP}/bin/copilot"
@@ -439,7 +439,7 @@ load_adapter_with() {
     [ "$status" -eq 0 ]
 }
 
-@test "validate_cli_availability: kimi-cli mock (PATH操作)" {
+@test "validate_cli_availability: kimi-cli mock (PATH override)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     mkdir -p "${TEST_TMP}/bin"
     echo '#!/bin/bash' > "${TEST_TMP}/bin/kimi-cli"
@@ -448,7 +448,7 @@ load_adapter_with() {
     [ "$status" -eq 0 ]
 }
 
-@test "validate_cli_availability: kimi mock (PATH操作)" {
+@test "validate_cli_availability: kimi mock (PATH override)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     mkdir -p "${TEST_TMP}/bin"
     echo '#!/bin/bash' > "${TEST_TMP}/bin/kimi"
@@ -457,7 +457,7 @@ load_adapter_with() {
     [ "$status" -eq 0 ]
 }
 
-@test "validate_cli_availability: codex未インストール → 1 + エラーメッセージ" {
+@test "validate_cli_availability: codex not installed → 1 + error message" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     # PATHからcodexを除外（空PATHは危険なのでminimal PATHを設定）
     PATH="/usr/bin:/bin" run validate_cli_availability "codex"
@@ -465,7 +465,7 @@ load_adapter_with() {
     [[ "$output" == *"Codex CLI not found"* ]]
 }
 
-@test "validate_cli_availability: kimi未インストール → 1 + エラーメッセージ" {
+@test "validate_cli_availability: kimi not installed → 1 + error message" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     PATH="/usr/bin:/bin" run validate_cli_availability "kimi"
     [ "$status" -eq 1 ]
@@ -476,74 +476,275 @@ load_adapter_with() {
 # get_agent_model テスト
 # =============================================================================
 
-@test "get_agent_model: cliセクションなし legend-leader → opus (デフォルト)" {
+@test "get_agent_model: no section legend-leader → opus (default)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(get_agent_model "legend-leader")
     [ "$result" = "opus" ]
 }
 
-@test "get_agent_model: cliセクションなし legend-sub-leader → sonnet (デフォルト)" {
+@test "get_agent_model: no section legend-sub-leader → sonnet (default)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(get_agent_model "legend-sub-leader")
     [ "$result" = "sonnet" ]
 }
 
-@test "get_agent_model: cliセクションなし member1 → opus (デフォルト)" {
+@test "get_agent_model: no section member1 → opus (default)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(get_agent_model "member1")
     [ "$result" = "opus" ]
 }
 
-@test "get_agent_model: cliセクションなし member5 → sonnet (デフォルト)" {
+@test "get_agent_model: no section member5 → sonnet (default)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(get_agent_model "member5")
     [ "$result" = "sonnet" ]
 }
 
-@test "get_agent_model: YAML指定 member1 → haiku (オーバーライド)" {
+@test "get_agent_model: YAML config member1 → haiku (override)" {
     load_adapter_with "${TEST_TMP}/settings_with_models.yaml"
     result=$(get_agent_model "member1")
     [ "$result" = "haiku" ]
 }
 
-@test "get_agent_model: modelsセクションから取得 legend-sub-leader → sonnet" {
+@test "get_agent_model: from models section legend-sub-leader → sonnet" {
     load_adapter_with "${TEST_TMP}/settings_with_models.yaml"
     result=$(get_agent_model "legend-sub-leader")
     [ "$result" = "sonnet" ]
 }
 
-@test "get_agent_model: codexエージェントのmodel member5 → gpt-5" {
+@test "get_agent_model: codex agent model member5 → gpt-5" {
     load_adapter_with "${TEST_TMP}/settings_with_models.yaml"
     result=$(get_agent_model "member5")
     [ "$result" = "gpt-5" ]
 }
 
-@test "get_agent_model: 未知agent → sonnet (デフォルト)" {
+@test "get_agent_model: unknown agent → sonnet (default)" {
     load_adapter_with "${TEST_TMP}/settings_none.yaml"
     result=$(get_agent_model "unknown_agent")
     [ "$result" = "sonnet" ]
 }
 
-@test "get_agent_model: kimi CLI member3 → k2.5 (YAML指定)" {
+@test "get_agent_model: kimi CLI member3 → k2.5 (YAML config)" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
     result=$(get_agent_model "member3")
     [ "$result" = "k2.5" ]
 }
 
-@test "get_agent_model: kimi CLI member4 → k2.5 (デフォルト)" {
+@test "get_agent_model: kimi CLI member4 → k2.5 (default)" {
     load_adapter_with "${TEST_TMP}/settings_kimi.yaml"
     result=$(get_agent_model "member4")
     [ "$result" = "k2.5" ]
 }
 
-@test "get_agent_model: kimi CLI legend-leader → k2.5 (デフォルト)" {
+@test "get_agent_model: kimi CLI legend-leader → k2.5 (default)" {
     load_adapter_with "${TEST_TMP}/settings_kimi_default.yaml"
     result=$(get_agent_model "legend-leader")
     [ "$result" = "k2.5" ]
 }
 
-@test "get_agent_model: kimi CLI legend-sub-leader → k2.5 (デフォルト)" {
+@test "get_agent_model: kimi CLI legend-sub-leader → k2.5 (default)" {
     load_adapter_with "${TEST_TMP}/settings_kimi_default.yaml"
     result=$(get_agent_model "legend-sub-leader")
     [ "$result" = "k2.5" ]
+}
+
+# =============================================================================
+# get_model_display_name テスト
+# =============================================================================
+
+@test "get_model_display_name: Sonnet + thinking:true → Sonnet+T" {
+    cat > "${TEST_TMP}/settings_display.yaml" << 'YAML'
+cli:
+  default: claude
+  agents:
+    ashigaru1:
+      type: claude
+      model: claude-sonnet-4-6
+      thinking: true
+YAML
+    load_adapter_with "${TEST_TMP}/settings_display.yaml"
+    result=$(get_model_display_name "ashigaru1")
+    [ "$result" = "Sonnet+T" ]
+}
+
+@test "get_model_display_name: Opus + thinking:true → Opus+T" {
+    cat > "${TEST_TMP}/settings_display.yaml" << 'YAML'
+cli:
+  default: claude
+  agents:
+    gunshi:
+      type: claude
+      model: claude-opus-4-6
+      thinking: true
+YAML
+    load_adapter_with "${TEST_TMP}/settings_display.yaml"
+    result=$(get_model_display_name "gunshi")
+    [ "$result" = "Opus+T" ]
+}
+
+@test "get_model_display_name: Haiku + thinking:false → Haiku" {
+    cat > "${TEST_TMP}/settings_display.yaml" << 'YAML'
+cli:
+  default: claude
+  agents:
+    ashigaru2:
+      type: claude
+      model: claude-haiku-4-5-20251001
+      thinking: false
+YAML
+    load_adapter_with "${TEST_TMP}/settings_display.yaml"
+    result=$(get_model_display_name "ashigaru2")
+    [ "$result" = "Haiku" ]
+}
+
+@test "get_model_display_name: Sonnet + thinking not set → Sonnet (no +T)" {
+    cat > "${TEST_TMP}/settings_display.yaml" << 'YAML'
+cli:
+  default: claude
+  agents:
+    ashigaru3:
+      type: claude
+      model: claude-sonnet-4-6
+YAML
+    load_adapter_with "${TEST_TMP}/settings_display.yaml"
+    result=$(get_model_display_name "ashigaru3")
+    [ "$result" = "Sonnet" ]
+}
+
+@test "get_model_display_name: Codex Spark → Spark (thinking not applicable)" {
+    cat > "${TEST_TMP}/settings_display.yaml" << 'YAML'
+cli:
+  default: claude
+  agents:
+    ashigaru4:
+      type: codex
+      model: gpt-5.3-codex-spark
+YAML
+    load_adapter_with "${TEST_TMP}/settings_display.yaml"
+    result=$(get_model_display_name "ashigaru4")
+    [ "$result" = "Spark" ]
+}
+
+@test "get_model_display_name: Codex 5.3 → Codex" {
+    cat > "${TEST_TMP}/settings_display.yaml" << 'YAML'
+cli:
+  default: claude
+  agents:
+    ashigaru5:
+      type: codex
+      model: gpt-5.3-codex
+YAML
+    load_adapter_with "${TEST_TMP}/settings_display.yaml"
+    result=$(get_model_display_name "ashigaru5")
+    [ "$result" = "Codex" ]
+}
+
+@test "get_model_display_name: Kimi → Kimi" {
+    cat > "${TEST_TMP}/settings_display.yaml" << 'YAML'
+cli:
+  default: kimi
+  agents:
+    ashigaru6:
+      type: kimi
+      model: k2.5
+YAML
+    load_adapter_with "${TEST_TMP}/settings_display.yaml"
+    result=$(get_model_display_name "ashigaru6")
+    [ "$result" = "Kimi" ]
+}
+
+@test "get_model_display_name: all model x thinking combinations" {
+    cat > "${TEST_TMP}/settings_display_all.yaml" << 'YAML'
+cli:
+  default: claude
+  agents:
+    ashigaru1:
+      type: claude
+      model: claude-sonnet-4-6
+      thinking: true
+    ashigaru2:
+      type: claude
+      model: claude-opus-4-6
+      thinking: false
+    ashigaru3:
+      type: claude
+      model: claude-haiku-4-5-20251001
+      thinking: true
+    ashigaru4:
+      type: codex
+      model: gpt-5.3-codex-spark
+    ashigaru5:
+      type: codex
+      model: gpt-5.3-codex
+YAML
+    load_adapter_with "${TEST_TMP}/settings_display_all.yaml"
+    [ "$(get_model_display_name ashigaru1)" = "Sonnet+T" ]
+    [ "$(get_model_display_name ashigaru2)" = "Opus" ]
+    [ "$(get_model_display_name ashigaru3)" = "Haiku+T" ]
+    [ "$(get_model_display_name ashigaru4)" = "Spark" ]
+    [ "$(get_model_display_name ashigaru5)" = "Codex" ]
+}
+
+# =============================================================================
+# build_cli_command Thinking制御テスト
+# =============================================================================
+
+@test "build_cli_command: thinking:true → MAX_THINKING_TOKENS=0 none" {
+    cat > "${TEST_TMP}/settings_thinking.yaml" << 'YAML'
+cli:
+  default: claude
+  agents:
+    ashigaru1:
+      type: claude
+      model: claude-sonnet-4-6
+      thinking: true
+YAML
+    load_adapter_with "${TEST_TMP}/settings_thinking.yaml"
+    result=$(build_cli_command "ashigaru1")
+    [ "$result" = "claude --model claude-sonnet-4-6 --dangerously-skip-permissions" ]
+}
+
+@test "build_cli_command: thinking:false → MAX_THINKING_TOKENS=0 prefix" {
+    cat > "${TEST_TMP}/settings_thinking.yaml" << 'YAML'
+cli:
+  default: claude
+  agents:
+    ashigaru1:
+      type: claude
+      model: claude-sonnet-4-6
+      thinking: false
+YAML
+    load_adapter_with "${TEST_TMP}/settings_thinking.yaml"
+    result=$(build_cli_command "ashigaru1")
+    [ "$result" = "MAX_THINKING_TOKENS=0 claude --model claude-sonnet-4-6 --dangerously-skip-permissions" ]
+}
+
+@test "build_cli_command: thinking not set → MAX_THINKING_TOKENS=0 none (default Thinking ON)" {
+    cat > "${TEST_TMP}/settings_thinking.yaml" << 'YAML'
+cli:
+  default: claude
+  agents:
+    ashigaru1:
+      type: claude
+      model: claude-sonnet-4-6
+YAML
+    load_adapter_with "${TEST_TMP}/settings_thinking.yaml"
+    result=$(build_cli_command "ashigaru1")
+    [ "$result" = "claude --model claude-sonnet-4-6 --dangerously-skip-permissions" ]
+}
+
+@test "build_cli_command: codex + thinking:false → MAX_THINKING_TOKENS=0 none (not applicable to Codex)" {
+    cat > "${TEST_TMP}/settings_thinking.yaml" << 'YAML'
+cli:
+  default: claude
+  agents:
+    ashigaru5:
+      type: codex
+      model: gpt-5.3-codex
+      thinking: false
+YAML
+    load_adapter_with "${TEST_TMP}/settings_thinking.yaml"
+    result=$(build_cli_command "ashigaru5")
+    [[ "$result" != MAX_THINKING_TOKENS* ]]
+    [[ "$result" == codex* ]]
 }

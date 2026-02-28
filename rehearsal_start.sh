@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # 🎤 multi-agent-legend-leader リハーサルスクリプト（毎日の起動用）
 # Daily Deployment Script for Multi-Agent Orchestration System
 #
@@ -668,37 +668,12 @@ for _ai in "${AGENT_IDS[@]}"; do
     fi
 done
 
-# CLI Adapter経由でモデル名を動的に上書き
+# CLI Adapter経由でモデル表示名を統一形式で設定
+# get_model_display_name(): Sonnet, Opus+T, Haiku, Codex, Spark 等の短縮名を返す
 if [ "$CLI_ADAPTER_LOADED" = true ]; then
     for i in "${!AGENT_IDS[@]}"; do
         _agent="${AGENT_IDS[$i]}"
-        _cli=$(get_cli_type "$_agent")
-        case "$_cli" in
-            claude)
-                _claude_model=$(get_agent_model "$_agent")
-                if [[ -n "$_claude_model" ]]; then
-                    # haiku→Haiku, opus→Opus, sonnet→Sonnet に正規化
-                    MODEL_NAMES[$i]=$(echo "$_claude_model" | sed 's/^./\U&/')
-                fi
-                ;;
-            codex)
-                # settings.yamlのmodelを優先表示、なければconfig.tomlのeffort
-                _codex_model=$(get_agent_model "$_agent")
-                if [[ -n "$_codex_model" ]]; then
-                    MODEL_NAMES[$i]="codex/${_codex_model}"
-                else
-                    _codex_effort=$(grep '^model_reasoning_effort' ~/.codex/config.toml 2>/dev/null | head -1 | sed 's/.*= *"\(.*\)"/\1/')
-                    _codex_effort=${_codex_effort:-high}
-                    MODEL_NAMES[$i]="codex/${_codex_effort}"
-                fi
-                ;;
-            copilot)
-                MODEL_NAMES[$i]="Copilot"
-                ;;
-            kimi)
-                MODEL_NAMES[$i]="Kimi"
-                ;;
-        esac
+        MODEL_NAMES[$i]=$(get_model_display_name "$_agent")
     done
 fi
 
@@ -740,6 +715,10 @@ if [ "$SETUP_ONLY" = false ]; then
         fi
     fi
 
+    # 前セッションのstaleフラグをクリア
+    rm -f /tmp/shogun_idle_*
+    echo "idle flags cleared"
+
     log_stage "👑 全メンバーに Claude Code を起動中..."
 
     # レジェンドリーダー: CLI Adapter経由でコマンド構築
@@ -749,16 +728,24 @@ if [ "$SETUP_ONLY" = false ]; then
         _leader_cli_type=$(get_cli_type "legend-leader")
         _leader_cmd=$(build_cli_command "legend-leader")
     fi
-    tmux set-option -p -t "legend-leader:main" @agent_cli "$_leader_cli_type"
-    if [ "$LEADER_NO_THINKING" = true ] && [ "$_leader_cli_type" = "claude" ]; then
-        tmux send-keys -t legend-leader:main "MAX_THINKING_TOKENS=0 $_leader_cmd"
-        tmux send-keys -t legend-leader:main Enter
-        log_info "  └─ レジェンドリーダー（${_leader_cli_type} / thinking無効）、起動完了"
-    else
-        tmux send-keys -t legend-leader:main "$_leader_cmd"
-        tmux send-keys -t legend-leader:main Enter
-        log_info "  └─ レジェンドリーダー（${_leader_cli_type}）、起動完了"
+    # --leader-no-thinking → settings.yaml の thinking を一時的に false にして build_cli_command に任せる
+    if [ "$LEADER_NO_THINKING" = true ] && [ "$CLI_ADAPTER_LOADED" = true ]; then
+        "$CLI_ADAPTER_PROJECT_ROOT/.venv/bin/python3" -c "
+import yaml
+f = '${CLI_ADAPTER_SETTINGS}'
+with open(f) as fh: d = yaml.safe_load(fh) or {}
+d.setdefault('cli',{}).setdefault('agents',{}).setdefault('legend-leader',{})['thinking'] = False
+with open(f,'w') as fh: yaml.safe_dump(d, fh, default_flow_style=False, allow_unicode=True, sort_keys=False)
+" 2>/dev/null
+        _leader_cmd=$(build_cli_command "legend-leader")
+        log_info "  └─ レジェンドリーダー settings.yaml thinking=false に設定"
     fi
+    tmux set-option -p -t "legend-leader:main" @agent_cli "$_leader_cli_type"
+    tmux send-keys -t legend-leader:main "$_leader_cmd"
+    tmux send-keys -t legend-leader:main Enter
+    _leader_display=$(get_model_display_name "legend-leader" 2>/dev/null || echo "Opus")
+    tmux set-option -p -t "legend-leader:main" @model_name "$_leader_display" 2>/dev/null || true
+    log_info "  └─ レジェンドリーダー（${_leader_cli_type} / ${_leader_display}）、起動完了"
 
     # 少し待機（安定のため）
     sleep 1
@@ -779,7 +766,9 @@ if [ "$SETUP_ONLY" = false ]; then
     tmux set-option -p -t "multiagent:agents.${p}" @agent_cli "$_subleader_cli_type"
     tmux send-keys -t "multiagent:agents.${p}" "$_subleader_cmd"
     tmux send-keys -t "multiagent:agents.${p}" Enter
-    log_info "  └─ サブリーダー（${_subleader_cli_type}）、起動完了"
+    _subleader_display=$(get_model_display_name "legend-sub-leader" 2>/dev/null || echo "Sonnet")
+    tmux set-option -p -t "multiagent:agents.${p}" @model_name "$_subleader_display" 2>/dev/null || true
+    log_info "  └─ サブリーダー（${_subleader_display}）、起動完了"
 
     if [ "$FULLPOWER_MODE" = true ]; then
         # フルパワーモード: CLI Adapter経由（claudeはOpus強制）
@@ -843,7 +832,9 @@ if [ "$SETUP_ONLY" = false ]; then
     tmux set-option -p -t "multiagent:agents.${p}" @agent_cli "$_balancer_cli_type"
     tmux send-keys -t "multiagent:agents.${p}" "$_balancer_cmd"
     tmux send-keys -t "multiagent:agents.${p}" Enter
-    log_info "  └─ バランサー（${_balancer_cli_type} / Opus Thinking）、起動完了"
+    _balancer_display=$(get_model_display_name "balancer" 2>/dev/null || echo "Opus+T")
+    tmux set-option -p -t "multiagent:agents.${p}" @model_name "$_balancer_display" 2>/dev/null || true
+    log_info "  └─ バランサー（${_balancer_display}）、起動完了"
 
     if [ "$FULLPOWER_MODE" = true ]; then
         log_success "✅ フルパワーモードでリハーサル！全メンバーOpus！"

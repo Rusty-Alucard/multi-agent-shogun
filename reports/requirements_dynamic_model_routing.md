@@ -136,9 +136,9 @@ L6    → claude-opus-4-6 (Opus Thinking)
 
 ---
 
-### Phase 2: Karo manual model_switch
+### Phase 2: Legend-sub-leader manual model_switch
 
-#### FR-05: Karo manual model_switch
+#### FR-05: Legend-sub-leader manual model_switch
 
 **概要**: サブリーダーがタスク内容を見て、手動でmodel_switchを判断・実行
 
@@ -163,7 +163,7 @@ L6    → claude-opus-4-6 (Opus Thinking)
 
 ---
 
-#### FR-06: Karo model_switch判定ロジック
+#### FR-06: Legend-sub-leader model_switch判定ロジック
 
 **概要**: サブリーダーがタスク配布時にモデル適合性を判定する関数
 

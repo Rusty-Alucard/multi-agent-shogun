@@ -83,15 +83,15 @@ description: {いつこのスキルを使うか、具体的なユースケース
 
 ## 使用フロー
 
-このスキルはKaroがLegend-leaderからの指示を受けて使用する。
+このスキルはLegend-sub-leaderがLegend-leaderからの指示を受けて使用する。
 
-1. Ashigaruがスキル化候補を発見 → Karoに報告
-2. Karo → Legend-leaderに報告
+1. Ashigaruがスキル化候補を発見 → Legend-sub-leaderに報告
+2. Legend-sub-leader → Legend-leaderに報告
 3. **Legend-leaderが最新仕様をリサーチし、スキル設計を行う**
 4. Legend-leaderが人間に承認を依頼（dashboard.md経由）
 5. 人間が承認
-6. Legend-leader → Karoに作成を指示（設計書付き）
-7. **Karo がこのskill-creatorを使用してスキルを作成**
+6. Legend-leader → Legend-sub-leaderに作成を指示（設計書付き）
+7. **Legend-sub-leader がこのskill-creatorを使用してスキルを作成**
 8. 完了報告
 
 ※ Legend-leaderがリサーチした最新仕様に基づいて作成すること。

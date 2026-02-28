@@ -3,7 +3,7 @@
 # Usage: bash tests/dim_d_quality_comparison.sh
 #
 # 同一L5タスクを Bloom非対応モデル(Haiku 4.5) と 対応モデル(Sonnet 4.6) に実行させ、
-# Gunshi(Opus 4.6)が品質を採点して差を証明する。
+# Balancer(Opus 4.6)が品質を採点して差を証明する。
 #
 # 合格基準:
 #   Sonnet 4.6 の score >= 70 (L5基準: 3案+根拠つき推奨)
@@ -103,7 +103,7 @@ def evaluate(response, model_label, timeout=90):
     if not response:
         return {"score": 0, "error": "no response"}
     prompt = EVALUATOR_PROMPT_TEMPLATE + response[:3000]
-    print(f"\n[Gunshi/Opus評価] {model_label}の回答を採点中...", flush=True)
+    print(f"\n[Balancer/Opus評価] {model_label}の回答を採点中...", flush=True)
     raw = run_model('claude-opus-4-6', prompt, timeout=timeout)
     if not raw:
         return {"score": 0, "error": "evaluator failed"}
@@ -131,7 +131,7 @@ sonnet_response = run_model('claude-sonnet-4-6', L5_TASK)
 if sonnet_response:
     print(f"  出力 ({len(sonnet_response)} chars): {sonnet_response[:200]}...")
 
-print("\n── Step 3/3: Gunshi (Opus 4.6) が両者を採点 ──")
+print("\n── Step 3/3: Balancer (Opus 4.6) が両者を採点 ──")
 haiku_eval  = evaluate(haiku_response,  "Haiku 4.5")
 sonnet_eval = evaluate(sonnet_response, "Sonnet 4.6")
 

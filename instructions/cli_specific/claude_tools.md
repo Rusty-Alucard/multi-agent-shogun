@@ -61,7 +61,7 @@ Don't save: temporary task details (use YAML), file contents (just read them), i
 ## Model Switching
 
 Member models are set in `config/settings.yaml` and applied at startup.
-Runtime switching is available but rarely needed (Gunshi handles L4+ tasks instead):
+Runtime switching is available but rarely needed (Balancer handles L4+ tasks instead):
 
 ```bash
 # Manual override only — not for Bloom-based auto-switching

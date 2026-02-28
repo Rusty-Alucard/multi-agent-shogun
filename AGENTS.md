@@ -222,9 +222,9 @@ When processing large datasets (30+ items requiring individual web search, API c
 ## Default Workflow (mandatory for large-scale tasks)
 
 ```
-① Strategy → Gunshi review → incorporate feedback
-② Execute batch1 ONLY → Shogun QC
-③ QC NG → Stop all agents → Root cause analysis → Gunshi review
+① Strategy → Balancer review → incorporate feedback
+② Execute batch1 ONLY → Legend-leader QC
+③ QC NG → Stop all agents → Root cause analysis → Balancer review
    → Fix instructions → Restore clean state → Go to ②
 ④ QC OK → Execute batch2+ (no per-batch QC needed)
 ⑤ All batches complete → Final QC
@@ -238,7 +238,7 @@ When processing large datasets (30+ items requiring individual web search, API c
 3. **Detection pattern**: Each batch task MUST include a pattern to identify unprocessed items, so restart after /new can auto-skip completed items.
 4. **Quality template**: Every task YAML MUST include quality rules (web search mandatory, no fabrication, fallback for unknown items). Never omit — this caused 100% garbage output in past incidents.
 5. **State management on NG**: Before retry, verify data state (git log, entry counts, file integrity). Revert corrupted data if needed.
-6. **Gunshi review scope**: Strategy review (step ①) covers feasibility, token math, failure scenarios. Post-failure review (step ③) covers root cause and fix verification.
+6. **Balancer review scope**: Strategy review (step ①) covers feasibility, token math, failure scenarios. Post-failure review (step ③) covers root cause and fix verification.
 
 # Critical Thinking Rule (all agents)
 

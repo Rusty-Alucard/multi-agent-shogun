@@ -70,9 +70,9 @@ Output the reference tables below directly to the user. No tool calls required.
 | Agent | Recommended Model | Bloom Use | Reason |
 |-------|------------------|-----------|--------|
 | Legend-leader (You) | `claude-opus-4-6` | L6 | Strategic decisions, final review |
-| Karo (Manager) | `claude-sonnet-4-6` | L4-L5 | Task orchestration; Opus is overkill here |
-| Gunshi (Strategist) | `claude-opus-4-6` | L5-L6 | Deep QC, architecture evaluation |
-| Ashigaru 1–7 | Configured via `capability_tiers` | L1-L3 | Workers — routed by Bloom level |
+| Legend-sub-leader (Manager) | `claude-sonnet-4-6` | L4-L5 | Task orchestration; Opus is overkill here |
+| Balancer (Strategist) | `claude-opus-4-6` | L5-L6 | Deep QC, architecture evaluation |
+| Member 1–7 | Configured via `capability_tiers` | L1-L3 | Workers — routed by Bloom level |
 
 ---
 

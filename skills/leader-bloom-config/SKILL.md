@@ -507,7 +507,7 @@ source lib/cli_adapter.sh && validate_subscription_coverage
 
 ```
 Claude Pro以上を契約している?
-  Yes → 固定エージェント(Shogun/Legend-sub-leader/Balancer)にClaudeが使える ✓
+  Yes → 固定エージェント(Legend-leader/Legend-sub-leader/Balancer)にClaudeが使える ✓
   No  → Codexのみ。L6ギャップに注意 ⚠️
 
 ChatGPT Pro ($200) を契約している?

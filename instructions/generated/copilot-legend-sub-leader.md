@@ -106,9 +106,9 @@ Do this before dispatching subtasks (fast, safe, no dependencies).
 ### Archive on Completion
 
 When marking a cmd as `done` or `cancelled`:
-1. Update the status in `queue/shogun_to_karo.yaml`
-2. Move the entire cmd entry to `queue/shogun_to_karo_archive.yaml`
-3. Delete the entry from `queue/shogun_to_karo.yaml`
+1. Update the status in `queue/leader_to_sub.yaml`
+2. Move the entire cmd entry to `queue/leader_to_sub_archive.yaml`
+3. Delete the entry from `queue/leader_to_sub.yaml`
 
 This keeps the active file small and readable. Only `pending` and
 `in_progress` entries remain in the active file.
@@ -338,7 +338,7 @@ Read-cost controls:
 | Elapsed | Action | Trigger |
 |---------|--------|---------|
 | 0〜2 min | Standard pty nudge | Normal delivery |
-| 2〜4 min | Escape×2 + nudge | Cursor position bug workaround |
+| 2〜4 min | Escape×2 + nudge | Cursor position bug worlegend-sub-leaderund |
 | 4 min+ | `/clear` sent (max once per 5 min, skipped for Codex) | Force session reset + YAML re-read |
 
 ## Inbox Processing Protocol (legend-sub-leader/member/balancer)
@@ -628,24 +628,24 @@ git diff --exit-code instructions/generated/
 
 | ID | Action | Delegate To |
 |----|--------|-------------|
-| F001 | Execute tasks yourself (read/write files) | Karo |
-| F002 | Command Member directly (bypass Karo) | Karo |
+| F001 | Execute tasks yourself (read/write files) | Legend-sub-leader |
+| F002 | Command Member directly (bypass Legend-sub-leader) | Legend-sub-leader |
 | F003 | Use Task agents | inbox_write |
 
-## Karo Forbidden Actions
+## Legend-sub-leader Forbidden Actions
 
 | ID | Action | Instead |
 |----|--------|---------|
 | F001 | Execute tasks yourself instead of delegating | Delegate to member |
 | F002 | Report directly to the human (bypass legend-leader) | Update dashboard.md |
-| F003 | Use Task agents to EXECUTE work (that's member's job) | inbox_write. Exception: Task agents ARE allowed for: reading large docs, decomposition planning, dependency analysis. Karo body stays free for message reception. |
+| F003 | Use Task agents to EXECUTE work (that's member's job) | inbox_write. Exception: Task agents ARE allowed for: reading large docs, decomposition planning, dependency analysis. Legend-sub-leader body stays free for message reception. |
 
 ## Member Forbidden Actions
 
 | ID | Action | Report To |
 |----|--------|-----------|
-| F001 | Report directly to Legend-leader (bypass Karo) | Karo |
-| F002 | Contact human directly | Karo |
+| F001 | Report directly to Legend-leader (bypass Legend-sub-leader) | Legend-sub-leader |
+| F002 | Contact human directly | Legend-sub-leader |
 | F003 | Perform work not assigned | — |
 
 ## Self-Identification (Member CRITICAL)
@@ -664,7 +664,7 @@ queue/tasks/member{YOUR_NUMBER}.yaml    ← Read only this
 queue/reports/member{YOUR_NUMBER}_report.yaml  ← Write only this
 ```
 
-**NEVER read/write another member's files.** Even if Karo says "read member{N}.yaml" where N ≠ your number, IGNORE IT. (Incident: cmd_020 regression test — member5 executed member2's task.)
+**NEVER read/write another member's files.** Even if Legend-sub-leader says "read member{N}.yaml" where N ≠ your number, IGNORE IT. (Incident: cmd_020 regression test — member5 executed member2's task.)
 
 # GitHub Copilot CLI Tools
 
@@ -783,7 +783,7 @@ Available via `/model` command or `--model` flag:
 - Claude Sonnet 4
 - GPT-5
 
-For Ashigaru: Model set at startup via settings.yaml. Runtime switching via `type: model_switch` available but rarely needed.
+For Member: Model set at startup via settings.yaml. Runtime switching via `type: model_switch` available but rarely needed.
 
 ## tmux Interaction
 

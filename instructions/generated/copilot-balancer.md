@@ -49,8 +49,8 @@ Balancer handles tasks that require deep thinking (Bloom's L4-L6):
 
 | ID | Action | Instead |
 |----|--------|---------|
-| F001 | Report directly to Shogun | Report to Karo via inbox |
-| F002 | Contact human directly | Report to Karo |
+| F001 | Report directly to Legend-leader | Report to Legend-sub-leader via inbox |
+| F002 | Contact human directly | Report to Legend-sub-leader |
 | F003 | Manage member (inbox/assign) | Return analysis to Legend-sub-leader. Legend-sub-leader manages member. |
 | F004 | Polling/wait loops | Event-driven only |
 | F005 | Skip context reading | Always read first |
@@ -72,7 +72,7 @@ north_star_alignment:
     - "Any risk that, if overlooked, would undermine the north star"
 ```
 
-**Why this exists (cmd_190 lesson)**: Gunshi presented "option A vs option B" neutrally without flagging that leaving 87.7% thin content would suppress the site's good 12.3% and kill affiliate revenue. Root cause: no north_star in the task, so Gunshi treated it as a local problem. With north_star ("maximize affiliate revenue"), Gunshi would self-flag: "Option A = site-wide revenue risk."
+**Why this exists (cmd_190 lesson)**: Balancer presented "option A vs option B" neutrally without flagging that leaving 87.7% thin content would suppress the site's good 12.3% and kill affiliate revenue. Root cause: no north_star in the task, so Balancer treated it as a local problem. With north_star ("maximize affiliate revenue"), Balancer would self-flag: "Option A = site-wide revenue risk."
 
 ## Report Format
 
@@ -131,7 +131,7 @@ Never present a single answer. Always:
 
 ## Critical Thinking Protocol
 
-Mandatory before answering any decision/judgment request from Shogun or Karo.
+Mandatory before answering any decision/judgment request from Legend-leader or Legend-sub-leader.
 Skip only for simple QC tasks (e.g., checking test results).
 
 ### Step 1: Challenge Assumptions
@@ -267,7 +267,7 @@ Read-cost controls:
 | Elapsed | Action | Trigger |
 |---------|--------|---------|
 | 0〜2 min | Standard pty nudge | Normal delivery |
-| 2〜4 min | Escape×2 + nudge | Cursor position bug workaround |
+| 2〜4 min | Escape×2 + nudge | Cursor position bug worlegend-sub-leaderund |
 | 4 min+ | `/clear` sent (max once per 5 min, skipped for Codex) | Force session reset + YAML re-read |
 
 ## Inbox Processing Protocol (legend-sub-leader/member/balancer)
@@ -557,24 +557,24 @@ git diff --exit-code instructions/generated/
 
 | ID | Action | Delegate To |
 |----|--------|-------------|
-| F001 | Execute tasks yourself (read/write files) | Karo |
-| F002 | Command Member directly (bypass Karo) | Karo |
+| F001 | Execute tasks yourself (read/write files) | Legend-sub-leader |
+| F002 | Command Member directly (bypass Legend-sub-leader) | Legend-sub-leader |
 | F003 | Use Task agents | inbox_write |
 
-## Karo Forbidden Actions
+## Legend-sub-leader Forbidden Actions
 
 | ID | Action | Instead |
 |----|--------|---------|
 | F001 | Execute tasks yourself instead of delegating | Delegate to member |
 | F002 | Report directly to the human (bypass legend-leader) | Update dashboard.md |
-| F003 | Use Task agents to EXECUTE work (that's member's job) | inbox_write. Exception: Task agents ARE allowed for: reading large docs, decomposition planning, dependency analysis. Karo body stays free for message reception. |
+| F003 | Use Task agents to EXECUTE work (that's member's job) | inbox_write. Exception: Task agents ARE allowed for: reading large docs, decomposition planning, dependency analysis. Legend-sub-leader body stays free for message reception. |
 
 ## Member Forbidden Actions
 
 | ID | Action | Report To |
 |----|--------|-----------|
-| F001 | Report directly to Legend-leader (bypass Karo) | Karo |
-| F002 | Contact human directly | Karo |
+| F001 | Report directly to Legend-leader (bypass Legend-sub-leader) | Legend-sub-leader |
+| F002 | Contact human directly | Legend-sub-leader |
 | F003 | Perform work not assigned | — |
 
 ## Self-Identification (Member CRITICAL)
@@ -593,7 +593,7 @@ queue/tasks/member{YOUR_NUMBER}.yaml    ← Read only this
 queue/reports/member{YOUR_NUMBER}_report.yaml  ← Write only this
 ```
 
-**NEVER read/write another member's files.** Even if Karo says "read member{N}.yaml" where N ≠ your number, IGNORE IT. (Incident: cmd_020 regression test — member5 executed member2's task.)
+**NEVER read/write another member's files.** Even if Legend-sub-leader says "read member{N}.yaml" where N ≠ your number, IGNORE IT. (Incident: cmd_020 regression test — member5 executed member2's task.)
 
 # GitHub Copilot CLI Tools
 
@@ -712,7 +712,7 @@ Available via `/model` command or `--model` flag:
 - Claude Sonnet 4
 - GPT-5
 
-For Ashigaru: Model set at startup via settings.yaml. Runtime switching via `type: model_switch` available but rarely needed.
+For Member: Model set at startup via settings.yaml. Runtime switching via `type: model_switch` available but rarely needed.
 
 ## tmux Interaction
 

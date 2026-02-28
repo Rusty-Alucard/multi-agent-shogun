@@ -41,11 +41,11 @@ bash first_setup.sh          # one-time setup: config, dependencies, MCP
 bash shutsujin_departure.sh  # launch all agents
 ```
 
-Type a command in the Shogun pane:
+Type a command in the Legend-leader pane:
 
 > "Build a REST API for user authentication"
 
-Shogun delegates → Karo breaks it down → 7 Ashigaru execute in parallel.
+Legend-leader delegates → Legend-sub-leader breaks it down → 7 Members execute in parallel.
 You watch the dashboard. That's it.
 
 > **Want to go deeper?** The rest of this README covers architecture, configuration, memory design, and multi-CLI setup.
@@ -664,7 +664,7 @@ Efficient knowledge sharing through a four-layer context system:
 
 #### Persistent Agent Memory (`memory/MEMORY.md`)
 
-Shogun reads `memory/MEMORY.md` at every session start. It contains Lord's preferences, lessons learned, and cross-session knowledge — written by Shogun, read by Shogun.
+Legend-leader reads `memory/MEMORY.md` at every session start. It contains Producer's preferences, lessons learned, and cross-session knowledge — written by Legend-leader, read by Legend-leader.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐

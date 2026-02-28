@@ -138,7 +138,7 @@ Special cases (CLI commands sent via `tmux send-keys`):
 | Elapsed | Action | Trigger |
 |---------|--------|---------|
 | 0〜2 min | Standard pty nudge | Normal delivery |
-| 2〜4 min | Escape×2 + nudge | Cursor position bug workaround |
+| 2〜4 min | Escape×2 + nudge | Cursor position bug worlegend-sub-leaderund |
 | 4 min+ | スキップ（Codexは`/clear`不可） | Force session reset + YAML re-read |
 
 ## Inbox Processing Protocol (legend-sub-leader/member/balancer)

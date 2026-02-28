@@ -39,7 +39,7 @@ teardown() {
 # ─────────────────────────────────────────────
 # TC-BLOOM-001: L1タスク → Sparkメンバー（member1/2/3）に振られる
 # ─────────────────────────────────────────────
-@test "TC-BLOOM-001: L1タスク → Sparkエージェントに振られる" {
+@test "TC-BLOOM-001: L1 task — assigned to Spark agent" {
     run get_recommended_model 1
     [ "$status" -eq 0 ]
     # L1はSpark (max_bloom=3)が最安
@@ -55,7 +55,7 @@ teardown() {
 # ─────────────────────────────────────────────
 # TC-BLOOM-002: L5タスク → Sonnetメンバー（member4/5）に振られる
 # ─────────────────────────────────────────────
-@test "TC-BLOOM-002: L5タスク → Sonnetエージェントに振られる" {
+@test "TC-BLOOM-002: L5 task — assigned to Sonnet agent" {
     run get_recommended_model 5
     [ "$status" -eq 0 ]
     [[ "$output" == *"sonnet"* ]]
@@ -69,7 +69,7 @@ teardown() {
 # ─────────────────────────────────────────────
 # TC-BLOOM-003: L6タスク → Opusメンバー（member6/7）に振られる
 # ─────────────────────────────────────────────
-@test "TC-BLOOM-003: L6タスク → Opusエージェントに振られる" {
+@test "TC-BLOOM-003: L6 task — assigned to Opus agent" {
     run get_recommended_model 6
     [ "$status" -eq 0 ]
     [[ "$output" == *"opus"* ]]
@@ -84,7 +84,7 @@ teardown() {
 # TC-BLOOM-004: member4ビジー + L5タスク → member5に振られる
 # kill/restart発生なし（ビジーペイン不変確認）
 # ─────────────────────────────────────────────
-@test "TC-BLOOM-004: member4ビジー時、L5タスクはmember5に振られる" {
+@test "TC-BLOOM-004: member4 busy — L5 task assigned to member5" {
     # member4のペインターゲットを取得
     pane4=$(tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} #{@agent_id}' \
         | awk '$2 == "member4" {print $1}')
@@ -124,7 +124,7 @@ teardown() {
 # ─────────────────────────────────────────────
 # TC-BLOOM-005: member4/5両方ビジー + L5タスク → QUEUE（Codexに降格しない）
 # ─────────────────────────────────────────────
-@test "TC-BLOOM-005: Sonnetメンバー全員ビジー時、QUEUEになる（Codexへの降格なし確認）" {
+@test "TC-BLOOM-005: all Sonnet members busy — QUEUE (no downgrade to Codex)" {
     pane4=$(tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} #{@agent_id}' \
         | awk '$2 == "member4" {print $1}')
     pane5=$(tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} #{@agent_id}' \
@@ -171,7 +171,7 @@ teardown() {
 # ─────────────────────────────────────────────
 # TC-BLOOM-006: L3タスク → Sonnetメンバーには振られない（Codex優先）
 # ─────────────────────────────────────────────
-@test "TC-BLOOM-006: L3タスクはSparkメンバーが優先（Sonnetへのオーバーエンジニアリングなし）" {
+@test "TC-BLOOM-006: L3 task — Spark member preferred (no over-engineering to Sonnet)" {
     run get_recommended_model 3
     [ "$status" -eq 0 ]
 

@@ -144,6 +144,10 @@
 !skills/leader-model-switch/SKILL.md
 !skills/leader-readme-sync/
 !skills/leader-readme-sync/SKILL.md
+!skills/leader-upstream-merge/
+!skills/leader-upstream-merge/SKILL.md
+!skills/leader-naming-lint/
+!skills/leader-naming-lint/SKILL.md
 
 # Python venv (explicit deny — whitelist patterns like LICENSE leak through !*/)
 .venv/

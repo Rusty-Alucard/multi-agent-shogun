@@ -394,7 +394,7 @@ load_adapter_with() {
 # TC-DMR-001〜003: FR-01 settings.yaml capability_tiersセクション
 # =============================================================================
 
-@test "TC-DMR-001: FR-01 capability_tiers基本読取 — パースエラーなし" {
+@test "TC-DMR-001: FR-01 capability_tiers basic read — no parse error" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     # get_capability_tier が定義されている（関数が存在する）
     type get_capability_tier &>/dev/null
@@ -403,14 +403,14 @@ load_adapter_with() {
     [ "$result" = "3" ]
 }
 
-@test "TC-DMR-002: FR-01 capability_tiersセクション不在 — 後方互換" {
+@test "TC-DMR-002: FR-01 capability_tiers section absent — backward compat" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     # エラーにならず、デフォルト値(6)を返す
     result=$(get_capability_tier "gpt-5.3-codex-spark")
     [ "$result" = "6" ]
 }
 
-@test "TC-DMR-003: FR-01 cost_group読取" {
+@test "TC-DMR-003: FR-01 cost_group read" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result=$(get_cost_group "gpt-5.3-codex-spark")
     [ "$result" = "chatgpt_pro" ]
@@ -444,25 +444,25 @@ load_adapter_with() {
     [ "$result" = "6" ]
 }
 
-@test "TC-DMR-014: FR-02 未定義モデル → 6" {
+@test "TC-DMR-014: FR-02 undefined model → 6" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result=$(get_capability_tier "unknown-model")
     [ "$result" = "6" ]
 }
 
-@test "TC-DMR-015: FR-02 capability_tiersセクション不在 → 6" {
+@test "TC-DMR-015: FR-02 capability_tiers section absent → 6" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     result=$(get_capability_tier "gpt-5.3-codex-spark")
     [ "$result" = "6" ]
 }
 
-@test "TC-DMR-016: FR-02 YAML破損 → 6" {
+@test "TC-DMR-016: FR-02 YAML corrupted → 6" {
     load_adapter_with "${TEST_TMP}/settings_broken.yaml"
     result=$(get_capability_tier "gpt-5.3-codex-spark")
     [ "$result" = "6" ]
 }
 
-@test "TC-DMR-017: FR-02 空文字入力 → 6" {
+@test "TC-DMR-017: FR-02 empty string input → 6" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result=$(get_capability_tier "")
     [ "$result" = "6" ]
@@ -508,25 +508,25 @@ load_adapter_with() {
     [ "$result" = "claude-opus-4-6" ]
 }
 
-@test "TC-DMR-026: FR-03 capability_tiersセクション不在 → 空文字" {
+@test "TC-DMR-026: FR-03 capability_tiers section absent → empty string" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     result=$(get_recommended_model 3)
     [ "$result" = "" ]
 }
 
-@test "TC-DMR-027: FR-03 範囲外(0) → exit 1" {
+@test "TC-DMR-027: FR-03 out of range(0) → exit 1" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     run get_recommended_model 0
     [ "$status" -eq 1 ]
 }
 
-@test "TC-DMR-028: FR-03 範囲外(7) → exit 1" {
+@test "TC-DMR-028: FR-03 out of range(7) → exit 1" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     run get_recommended_model 7
     [ "$status" -eq 1 ]
 }
 
-@test "TC-DMR-029: FR-03 コスト優先 — chatgpt_proが優先" {
+@test "TC-DMR-029: FR-03 cost priority — chatgpt_pro preferred" {
     load_adapter_with "${TEST_TMP}/settings_cost_priority.yaml"
     result=$(get_recommended_model 4)
     [ "$result" = "model-chatgpt-a" ]
@@ -548,13 +548,13 @@ load_adapter_with() {
     [ "$result" = "claude_max" ]
 }
 
-@test "TC-DMR-032: FR-04 未定義モデル → unknown" {
+@test "TC-DMR-032: FR-04 undefined model → unknown" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result=$(get_cost_group "unknown-model")
     [ "$result" = "unknown" ]
 }
 
-@test "TC-DMR-033: FR-04 capability_tiersセクション不在 → unknown" {
+@test "TC-DMR-033: FR-04 capability_tiers section absent → unknown" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     result=$(get_cost_group "gpt-5.3-codex-spark")
     [ "$result" = "unknown" ]
@@ -564,14 +564,14 @@ load_adapter_with() {
 # TC-DMR-040〜041: NFR-01 後方互換性
 # =============================================================================
 
-@test "TC-DMR-040: NFR-01 既存get_cli_type回帰なし" {
+@test "TC-DMR-040: NFR-01 existing get_cli_type no regression" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     # 既存関数がcapability_tiers追加後も正常動作
     result=$(get_cli_type "member1")
     [ "$result" = "codex" ]
 }
 
-@test "TC-DMR-041: NFR-01 既存get_agent_model回帰なし" {
+@test "TC-DMR-041: NFR-01 existing get_agent_model no regression" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     result=$(get_agent_model "member1")
     [ "$result" = "gpt-5.3-codex-spark" ]
@@ -581,7 +581,7 @@ load_adapter_with() {
 # TC-DMR-050: NFR-05 テスト容易性
 # =============================================================================
 
-@test "TC-DMR-050: NFR-05 CLI_ADAPTER_SETTINGS注入" {
+@test "TC-DMR-050: NFR-05 CLI_ADAPTER_SETTINGS injection" {
     # 異なるsettingsファイルを注入してテスト可能なことを確認
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result1=$(get_capability_tier "gpt-5.3-codex-spark")
@@ -596,7 +596,7 @@ load_adapter_with() {
 # TC-DMR-055: NFR-06 冪等性
 # =============================================================================
 
-@test "TC-DMR-055: NFR-06 get_recommended_model連続呼出で同一結果" {
+@test "TC-DMR-055: NFR-06 get_recommended_model consecutive calls return same result" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result1=$(get_recommended_model 4)
     result2=$(get_recommended_model 4)
@@ -607,25 +607,25 @@ load_adapter_with() {
 # TC-DMR-220〜224: FR-09 bloom_routing設定（Phase 3だがL1で先行テスト可能）
 # =============================================================================
 
-@test "TC-DMR-220: FR-09 bloom_routing=auto読取" {
+@test "TC-DMR-220: FR-09 bloom_routing=auto read" {
     load_adapter_with "${TEST_TMP}/settings_bloom_auto.yaml"
     result=$(_cli_adapter_read_yaml "bloom_routing" "off")
     [ "$result" = "auto" ]
 }
 
-@test "TC-DMR-221: FR-09 bloom_routing=manual読取" {
+@test "TC-DMR-221: FR-09 bloom_routing=manual read" {
     load_adapter_with "${TEST_TMP}/settings_bloom_manual.yaml"
     result=$(_cli_adapter_read_yaml "bloom_routing" "off")
     [ "$result" = "manual" ]
 }
 
-@test "TC-DMR-222: FR-09 bloom_routing=off読取" {
+@test "TC-DMR-222: FR-09 bloom_routing=off read" {
     load_adapter_with "${TEST_TMP}/settings_bloom_off.yaml"
     result=$(_cli_adapter_read_yaml "bloom_routing" "off")
     [ "$result" = "off" ]
 }
 
-@test "TC-DMR-223: FR-09 bloom_routing未定義 → off" {
+@test "TC-DMR-223: FR-09 bloom_routing undefined → off" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     result=$(_cli_adapter_read_yaml "bloom_routing" "off")
     [ "$result" = "off" ]
@@ -637,28 +637,28 @@ load_adapter_with() {
 
 # --- TC-DMR-100〜103: FR-05 model_switch判定 ---
 
-@test "TC-DMR-100: FR-05 switch不要 — bloom=3, model=spark" {
+@test "TC-DMR-100: FR-05 switch not needed — bloom=3, model=spark" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     run needs_model_switch "gpt-5.3-codex-spark" 3
     [ "$status" -eq 0 ]
     [ "$output" = "no" ]
 }
 
-@test "TC-DMR-101: FR-05 switch必要 — bloom=4, model=spark" {
+@test "TC-DMR-101: FR-05 switch needed — bloom=4, model=spark" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     run needs_model_switch "gpt-5.3-codex-spark" 4
     [ "$status" -eq 0 ]
     [ "$output" = "yes" ]
 }
 
-@test "TC-DMR-102: FR-05 capability_tiers不在 → 判定スキップ" {
+@test "TC-DMR-102: FR-05 capability_tiers absent → skip" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     run needs_model_switch "gpt-5.3-codex-spark" 4
     [ "$status" -eq 0 ]
     [ "$output" = "skip" ]
 }
 
-@test "TC-DMR-103: FR-05 bloomフィールドなし → 判定スキップ" {
+@test "TC-DMR-103: FR-05 bloom field absent → skip" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     run needs_model_switch "gpt-5.3-codex-spark" ""
     [ "$status" -eq 0 ]
@@ -667,7 +667,7 @@ load_adapter_with() {
 
 # --- TC-DMR-110〜113: FR-06 model_switch判定ロジック詳細 ---
 
-@test "TC-DMR-110: FR-06 同CLI内switch — codex spark→codex 5.3" {
+@test "TC-DMR-110: FR-06 same CLI switch — codex spark→codex 5.3" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     # bloom=4, current=spark(max3) → 推奨=codex5.3(max4), both chatgpt_pro
     result=$(get_switch_recommendation "gpt-5.3-codex-spark" 4)
@@ -675,7 +675,7 @@ load_adapter_with() {
     [[ "$result" == *"same_cost_group"* ]]
 }
 
-@test "TC-DMR-111: FR-06 CLI跨ぎ — bloom=5, codexメンバー" {
+@test "TC-DMR-111: FR-06 cross CLI — bloom=5, codex member" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     # bloom=5, current=spark(chatgpt_pro) → 推奨=sonnet(claude_max) = cross_cost_group
     result=$(get_switch_recommendation "gpt-5.3-codex-spark" 5)
@@ -683,14 +683,14 @@ load_adapter_with() {
     [[ "$result" == *"cross_cost_group"* ]]
 }
 
-@test "TC-DMR-112: FR-06 switch不要時は現モデル維持" {
+@test "TC-DMR-112: FR-06 no switch needed — keep current model" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     # bloom=3, current=spark(max3) → 十分、switchなし
     result=$(get_switch_recommendation "gpt-5.3-codex-spark" 3)
     [ "$result" = "no_switch" ]
 }
 
-@test "TC-DMR-113: FR-06 bloom=6でOpusに到達" {
+@test "TC-DMR-113: FR-06 bloom=6 reaches Opus" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result=$(get_switch_recommendation "gpt-5.3-codex-spark" 6)
     [[ "$result" == *"claude-opus-4-6"* ]]
@@ -698,7 +698,7 @@ load_adapter_with() {
 
 # --- TC-DMR-120〜121: NFR-02 応答速度 ---
 
-@test "TC-DMR-120: NFR-02 get_capability_tier応答速度 500ms以内" {
+@test "TC-DMR-120: NFR-02 get_capability_tier response time under 500ms" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     start=$(date +%s%N)
     get_capability_tier "gpt-5.3-codex-spark" > /dev/null
@@ -707,7 +707,7 @@ load_adapter_with() {
     [ "$elapsed_ms" -lt 500 ]
 }
 
-@test "TC-DMR-121: NFR-02 get_recommended_model応答速度 500ms以内" {
+@test "TC-DMR-121: NFR-02 get_recommended_model response time under 500ms" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     start=$(date +%s%N)
     get_recommended_model 4 > /dev/null
@@ -718,14 +718,14 @@ load_adapter_with() {
 
 # --- TC-DMR-130〜131: NFR-03 CLI互換性 ---
 
-@test "TC-DMR-130: NFR-03 model_switchはClaudeメンバーのみ有効" {
+@test "TC-DMR-130: NFR-03 model_switch valid only for Claude members" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     # codexメンバー: switchは可能だがCLI跨ぎ注意
     result=$(can_model_switch "codex")
     [ "$result" = "limited" ]
 }
 
-@test "TC-DMR-131: NFR-03 Claudeメンバーはfull switch可能" {
+@test "TC-DMR-131: NFR-03 Claude members can full switch" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result=$(can_model_switch "claude")
     [ "$result" = "full" ]
@@ -733,20 +733,20 @@ load_adapter_with() {
 
 # --- TC-DMR-140〜142: NFR-04 コスト最適化 ---
 
-@test "TC-DMR-140: NFR-04 L3にOpus不使用" {
+@test "TC-DMR-140: NFR-04 L3 does not use Opus" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result=$(get_recommended_model 3)
     [ "$result" != "claude-opus-4-6" ]
 }
 
-@test "TC-DMR-141: NFR-04 chatgpt_pro優先" {
+@test "TC-DMR-141: NFR-04 chatgpt_pro preferred" {
     load_adapter_with "${TEST_TMP}/settings_cost_priority.yaml"
     result=$(get_recommended_model 4)
     cg=$(get_cost_group "$result")
     [ "$cg" = "chatgpt_pro" ]
 }
 
-@test "TC-DMR-142: NFR-04 不要switch抑制" {
+@test "TC-DMR-142: NFR-04 unnecessary switch suppressed" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     # current model can handle bloom level → no switch
     run needs_model_switch "gpt-5.3" 4
@@ -759,28 +759,28 @@ load_adapter_with() {
 
 # --- TC-DMR-200〜203: FR-07 balancer_analysis.yaml スキーマ ---
 
-@test "TC-DMR-200: FR-07 正常YAML — 全フィールド定義" {
+@test "TC-DMR-200: FR-07 valid YAML — all fields defined" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     run validate_balancer_analysis "${TEST_TMP}/analysis_valid.yaml"
     [ "$status" -eq 0 ]
     [ "$output" = "valid" ]
 }
 
-@test "TC-DMR-201: FR-07 #48フィールド省略 — パースエラーなし" {
+@test "TC-DMR-201: FR-07 #48 fields omitted — no parse error" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     run validate_balancer_analysis "${TEST_TMP}/analysis_no48.yaml"
     [ "$status" -eq 0 ]
     [ "$output" = "valid" ]
 }
 
-@test "TC-DMR-202: FR-07 bloom_level範囲外(0,7) — バリデーションエラー" {
+@test "TC-DMR-202: FR-07 bloom_level out of range(0,7) — validation error" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     run validate_balancer_analysis "${TEST_TMP}/analysis_bad_bloom.yaml"
     [ "$status" -eq 1 ]
     [[ "$output" == *"bloom_level"* ]]
 }
 
-@test "TC-DMR-203: FR-07 confidence範囲外(-1, 2.0) — バリデーションエラー" {
+@test "TC-DMR-203: FR-07 confidence out of range(-1, 2.0) — validation error" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     run validate_balancer_analysis "${TEST_TMP}/analysis_bad_confidence.yaml"
     [ "$status" -eq 1 ]
@@ -790,31 +790,31 @@ load_adapter_with() {
 # --- TC-DMR-210〜214: FR-08 Bloom分析トリガー判定ロジック ---
 # L2統合テストのうち、判定ロジック部分をL1関数に切り出してテスト
 
-@test "TC-DMR-210: FR-08 auto → 全タスク分析トリガー" {
+@test "TC-DMR-210: FR-08 auto → all tasks trigger analysis" {
     load_adapter_with "${TEST_TMP}/settings_bloom_auto.yaml"
     result=$(should_trigger_bloom_analysis "auto" "false")
     [ "$result" = "yes" ]
 }
 
-@test "TC-DMR-211: FR-08 manual + required=true → 分析トリガー" {
+@test "TC-DMR-211: FR-08 manual + required=true → analysis triggered" {
     load_adapter_with "${TEST_TMP}/settings_bloom_manual.yaml"
     result=$(should_trigger_bloom_analysis "manual" "true")
     [ "$result" = "yes" ]
 }
 
-@test "TC-DMR-211b: FR-08 manual + required=false → トリガーなし" {
+@test "TC-DMR-211b: FR-08 manual + required=false → no trigger" {
     load_adapter_with "${TEST_TMP}/settings_bloom_manual.yaml"
     result=$(should_trigger_bloom_analysis "manual" "false")
     [ "$result" = "no" ]
 }
 
-@test "TC-DMR-212: FR-08 off → 分析なし" {
+@test "TC-DMR-212: FR-08 off → no analysis" {
     load_adapter_with "${TEST_TMP}/settings_bloom_off.yaml"
     result=$(should_trigger_bloom_analysis "off" "true")
     [ "$result" = "no" ]
 }
 
-@test "TC-DMR-213: FR-08 bloom_routing未定義 → off扱い → 分析なし" {
+@test "TC-DMR-213: FR-08 bloom_routing undefined → treated as off → no analysis" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     # bloom_routing not set → get_bloom_routing returns "off"
     routing=$(get_bloom_routing)
@@ -822,7 +822,7 @@ load_adapter_with() {
     [ "$result" = "no" ]
 }
 
-@test "TC-DMR-214: FR-08 should_trigger_bloom_analysis fallback引数" {
+@test "TC-DMR-214: FR-08 should_trigger_bloom_analysis fallback arg" {
     load_adapter_with "${TEST_TMP}/settings_bloom_auto.yaml"
     # balancer_available=no → fallback to Phase 2
     result=$(should_trigger_bloom_analysis "auto" "false" "no")
@@ -831,7 +831,7 @@ load_adapter_with() {
 
 # --- TC-DMR-224: FR-09 不正値 → off + stderr警告 ---
 
-@test "TC-DMR-224: FR-09 bloom_routing不正値 → off + stderr警告" {
+@test "TC-DMR-224: FR-09 bloom_routing invalid value → off + stderr warning" {
     load_adapter_with "${TEST_TMP}/settings_bloom_invalid.yaml"
     result=$(get_bloom_routing 2>/tmp/dmr_stderr_test)
     [ "$result" = "off" ]
@@ -844,7 +844,7 @@ load_adapter_with() {
 # Phase 4: TC-DMR-300〜303 — Full auto-selection (品質フィードバック)
 # =============================================================================
 
-@test "TC-DMR-300: FR-10 履歴追記 — model_performance.yamlに1行追記" {
+@test "TC-DMR-300: FR-10 history append — append 1 entry to model_performance.yaml" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     local perf_file="${TEST_TMP}/model_performance.yaml"
     # 初回追記
@@ -860,7 +860,7 @@ print(len(doc.get('history', [])))
     [ "$output" = "1" ]
 }
 
-@test "TC-DMR-301: FR-10 履歴読取 — task_type×bloom_level別の集計" {
+@test "TC-DMR-301: FR-10 history read — aggregation by task_type x bloom_level" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     local perf_file="${TEST_TMP}/model_performance.yaml"
     # 3件追記
@@ -873,7 +873,7 @@ print(len(doc.get('history', [])))
     [[ "$result" == *"pass:2"* ]]
 }
 
-@test "TC-DMR-302: FR-10 空ファイル — model_performance.yaml不在でもエラーなし" {
+@test "TC-DMR-302: FR-10 empty file — no error even if model_performance.yaml absent" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     local perf_file="${TEST_TMP}/nonexistent_performance.yaml"
     run get_model_performance_summary "$perf_file" "seo_article" 3
@@ -881,7 +881,7 @@ print(len(doc.get('history', [])))
     [[ "$output" == *"total:0"* ]]
 }
 
-@test "TC-DMR-303: FR-10 適合度算出 — pass率が算出可能" {
+@test "TC-DMR-303: FR-10 fitness calculation — pass rate computable" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     local perf_file="${TEST_TMP}/model_performance.yaml"
     # 4件: 3 pass, 1 fail → pass_rate=0.75
@@ -900,13 +900,13 @@ print(len(doc.get('history', [])))
 
 # --- TC-DMR-400〜402: get_available_cost_groups ---
 
-@test "TC-DMR-400: get_available_cost_groups — 明示定義 claude_maxのみ" {
+@test "TC-DMR-400: get_available_cost_groups — explicit definition claude_max only" {
     load_adapter_with "${TEST_TMP}/settings_explicit_groups.yaml"
     result=$(get_available_cost_groups)
     [ "$result" = "claude_max" ]
 }
 
-@test "TC-DMR-401: get_available_cost_groups — 省略時はcapability_tiersから自動推定" {
+@test "TC-DMR-401: get_available_cost_groups — auto-infer from capability_tiers when omitted" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result=$(get_available_cost_groups)
     # 両方のcost_groupが含まれる（順序不問）
@@ -914,19 +914,19 @@ print(len(doc.get('history', [])))
     [[ "$result" == *"claude_max"* ]]
 }
 
-@test "TC-DMR-402: get_available_cost_groups — capability_tiers不在 → 空" {
+@test "TC-DMR-402: get_available_cost_groups — capability_tiers absent → empty" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     result=$(get_available_cost_groups)
     [ "$result" = "" ]
 }
 
-@test "TC-DMR-403: get_available_cost_groups — Claude onlyの自動推定" {
+@test "TC-DMR-403: get_available_cost_groups — Claude only auto-infer" {
     load_adapter_with "${TEST_TMP}/settings_claude_only.yaml"
     result=$(get_available_cost_groups)
     [ "$result" = "claude_max" ]
 }
 
-@test "TC-DMR-404: get_available_cost_groups — ChatGPT onlyの自動推定" {
+@test "TC-DMR-404: get_available_cost_groups — ChatGPT only auto-infer" {
     load_adapter_with "${TEST_TMP}/settings_chatgpt_only.yaml"
     result=$(get_available_cost_groups)
     [ "$result" = "chatgpt_pro" ]
@@ -934,7 +934,7 @@ print(len(doc.get('history', [])))
 
 # --- TC-DMR-410〜413: get_recommended_model — 契約パターン別動作 ---
 
-@test "TC-DMR-410: Claude only — L3 → sonnet + overqualified警告" {
+@test "TC-DMR-410: Claude only — L3 → sonnet + overqualified warning" {
     load_adapter_with "${TEST_TMP}/settings_claude_only.yaml"
     result=$(get_recommended_model 3 2>/tmp/dmr_410_stderr)
     [ "$result" = "claude-sonnet-4-5-20250929" ]
@@ -943,7 +943,7 @@ print(len(doc.get('history', [])))
     rm -f /tmp/dmr_410_stderr
 }
 
-@test "TC-DMR-411: ChatGPT only — L5 → gpt-5.3 + insufficient警告" {
+@test "TC-DMR-411: ChatGPT only — L5 → gpt-5.3 + insufficient warning" {
     load_adapter_with "${TEST_TMP}/settings_chatgpt_only.yaml"
     result=$(get_recommended_model 5 2>/tmp/dmr_411_stderr)
     [ "$result" = "gpt-5.3" ]
@@ -952,21 +952,21 @@ print(len(doc.get('history', [])))
     rm -f /tmp/dmr_411_stderr
 }
 
-@test "TC-DMR-412: available_cost_groups=claude_max → chatgpt_proモデルを候補除外" {
+@test "TC-DMR-412: available_cost_groups=claude_max → chatgpt_pro models excluded from candidates" {
     load_adapter_with "${TEST_TMP}/settings_explicit_groups.yaml"
     # L3でもchatgpt_proモデル(Spark)は除外、claude_maxのsonnetが選ばれる
     result=$(get_recommended_model 3)
     [[ "$result" == "claude-sonnet-4-5-20250929" ]]
 }
 
-@test "TC-DMR-413: available_cost_groups=chatgpt_pro → claude_maxモデルを候補除外" {
+@test "TC-DMR-413: available_cost_groups=chatgpt_pro → claude_max models excluded from candidates" {
     load_adapter_with "${TEST_TMP}/settings_chatgpt_groups.yaml"
     # L5でもclaude_maxモデル(Sonnet)は除外、chatgpt_proの最大gpt-5.3が選ばれる
     result=$(get_recommended_model 5 2>/dev/null)
     [ "$result" = "gpt-5.3" ]
 }
 
-@test "TC-DMR-414: 両方契約 — L3 → Spark（従来通り最安選択）" {
+@test "TC-DMR-414: both subscribed — L3 → Spark (cheapest as before)" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result=$(get_recommended_model 3)
     [ "$result" = "gpt-5.3-codex-spark" ]
@@ -974,7 +974,7 @@ print(len(doc.get('history', [])))
 
 # --- TC-DMR-420〜423: validate_subscription_coverage ---
 
-@test "TC-DMR-420: validate_subscription_coverage — 全Bloomカバー → ok" {
+@test "TC-DMR-420: validate_subscription_coverage — all Bloom covered → ok" {
     load_adapter_with "${TEST_TMP}/settings_with_tiers.yaml"
     result=$(validate_subscription_coverage)
     [ "$result" = "ok" ]
@@ -988,14 +988,14 @@ print(len(doc.get('history', [])))
     [[ "$result" == *"6"* ]]
 }
 
-@test "TC-DMR-422: validate_subscription_coverage — Claude only → カバー(L5+L6あり)" {
+@test "TC-DMR-422: validate_subscription_coverage — Claude only → covered (L5+L6 available)" {
     load_adapter_with "${TEST_TMP}/settings_claude_only.yaml"
     result=$(validate_subscription_coverage)
     # Sonnet(L5)+Opus(L6)でL1-L6全てカバー可能（overqualifiedだが対応可能）
     [ "$result" = "ok" ]
 }
 
-@test "TC-DMR-423: validate_subscription_coverage — capability_tiers不在 → 未設定" {
+@test "TC-DMR-423: validate_subscription_coverage — capability_tiers absent → unconfigured" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     result=$(validate_subscription_coverage)
     [ "$result" = "unconfigured" ]
@@ -1008,25 +1008,25 @@ print(len(doc.get('history', [])))
 #       pane_target が空 → 最初の候補を即返す動作になる（設計どおり）。
 #       tmux統合はE2Eテストで検証する。
 
-@test "TC-FAM-001: 完全一致のメンバーが存在 → member1 を返す（Spark）" {
+@test "TC-FAM-001: exact match member exists → returns member1 (Spark)" {
     load_adapter_with "${TEST_TMP}/settings_mixed_cli.yaml"
     result=$(find_agent_for_model "gpt-5.3-codex-spark")
     [ "$result" = "member1" ]
 }
 
-@test "TC-FAM-002: Sonnetメンバーが存在 → member4 を返す" {
+@test "TC-FAM-002: Sonnet member exists → returns member4" {
     load_adapter_with "${TEST_TMP}/settings_mixed_cli.yaml"
     result=$(find_agent_for_model "claude-sonnet-4-6")
     [ "$result" = "member4" ]
 }
 
-@test "TC-FAM-003: Opusメンバーが存在 → member6 を返す" {
+@test "TC-FAM-003: Opus member exists → returns member6" {
     load_adapter_with "${TEST_TMP}/settings_mixed_cli.yaml"
     result=$(find_agent_for_model "claude-opus-4-6")
     [ "$result" = "member6" ]
 }
 
-@test "TC-FAM-004: 対応モデルのメンバーがない + 他のメンバーが存在 → フォールバック（いずれかのメンバー）" {
+@test "TC-FAM-004: no member for model + other members exist → fallback (any member)" {
     load_adapter_with "${TEST_TMP}/settings_mixed_cli.yaml"
     result=$(find_agent_for_model "gpt-5.1-codex-max")
     # 完全一致なし → フォールバックとして番号最小のメンバーを返す
@@ -1034,32 +1034,32 @@ print(len(doc.get('history', [])))
     [[ "$result" =~ ^member[0-9]+$ ]]
 }
 
-@test "TC-FAM-005: 引数なし → exit code 1" {
+@test "TC-FAM-005: no argument → exit code 1" {
     load_adapter_with "${TEST_TMP}/settings_mixed_cli.yaml"
     run find_agent_for_model
     [ "$status" -eq 1 ]
 }
 
-@test "TC-FAM-006: 空文字引数 → exit code 1" {
+@test "TC-FAM-006: empty string argument → exit code 1" {
     load_adapter_with "${TEST_TMP}/settings_mixed_cli.yaml"
     run find_agent_for_model ""
     [ "$status" -eq 1 ]
 }
 
-@test "TC-FAM-007: 複数の同モデルメンバー → 番号最小を返す（member1）" {
+@test "TC-FAM-007: multiple members with same model → returns lowest number (member1)" {
     load_adapter_with "${TEST_TMP}/settings_all_spark.yaml"
     result=$(find_agent_for_model "gpt-5.3-codex-spark")
     [ "$result" = "member1" ]
 }
 
-@test "TC-FAM-008: capability_tiersなし設定でも動作する（後方互換）" {
+@test "TC-FAM-008: works without capability_tiers (backward compat)" {
     load_adapter_with "${TEST_TMP}/settings_no_tiers.yaml"
     # no_tiersでもagents定義がある場合はSparkメンバーを探して返す
     result=$(find_agent_for_model "gpt-5.3-codex-spark")
     [ "$result" = "member1" ]
 }
 
-@test "TC-FAM-009: メンバーのみ対象（legend-sub-leader, balancerは除外される）" {
+@test "TC-FAM-009: members only (legend-sub-leader, balancer excluded)" {
     load_adapter_with "${TEST_TMP}/settings_mixed_cli.yaml"
     # legend-sub-leader, balancerのモデルを指定 → ashiguruの中に一致なし → フォールバックor先頭
     result=$(find_agent_for_model "claude-sonnet-4-5-20250929")

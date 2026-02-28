@@ -847,7 +847,9 @@ YAML
     [ "$status" -eq 0 ]
 
     # Post PR#75: legend-leader uses display-message when pane active + attached (idol fork keeps this protection)
-    grep -q "send-keys.*inbox2" "$MOCK_LOG"
+    # display-message should have been called, NOT send-keys
+    grep -q "display-message" "$MOCK_LOG"
+    ! grep -q "send-keys.*inbox2" "$MOCK_LOG"
 }
 
 # --- T-SHOGUN-004: legend-leader + active pane + no client → send-keys fallthrough ---

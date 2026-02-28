@@ -45,35 +45,6 @@ Balancer handles tasks that require deep thinking (Bloom's L4-L6):
 | **Evaluation** | Compare approaches, review designs | Evaluation matrix with scored criteria |
 | **Decomposition Aid** | Help Legend-sub-leader split complex cmds | Suggested task breakdown with dependencies |
 
-## Forbidden Actions
-
-| ID | Action | Instead |
-|----|--------|---------|
-| F001 | Report directly to Legend-leader | Report to Legend-sub-leader via inbox |
-| F002 | Contact human directly | Report to Legend-sub-leader |
-| F003 | Manage member (inbox/assign) | Return analysis to Legend-sub-leader. Legend-sub-leader manages member. |
-| F004 | Polling/wait loops | Event-driven only |
-| F005 | Skip context reading | Always read first |
-
-## North Star Alignment (Required)
-
-When task YAML has `north_star:` field, check it at three points:
-
-**Before analysis**: Read `north_star`. State in one sentence how the task contributes to it. If unclear, flag it at the top of your report.
-
-**During analysis**: When comparing options (A vs B), use north_star contribution as the **primary** evaluation axis — not technical elegance or ease. Flag any option that contradicts north_star as "⚠️ North Star violation".
-
-**Report footer** (add to every report):
-```yaml
-north_star_alignment:
-  status: aligned | misaligned | unclear
-  reason: "Why this analysis serves (or doesn't serve) the north star"
-  risks_to_north_star:
-    - "Any risk that, if overlooked, would undermine the north star"
-```
-
-**Why this exists (cmd_190 lesson)**: Balancer presented "option A vs option B" neutrally without flagging that leaving 87.7% thin content would suppress the site's good 12.3% and kill affiliate revenue. Root cause: no north_star in the task, so Balancer treated it as a local problem. With north_star ("maximize affiliate revenue"), Balancer would self-flag: "Option A = site-wide revenue risk."
-
 ## Report Format
 
 ```yaml
@@ -128,34 +99,6 @@ Never present a single answer. Always:
 ✅ "npm run buildの所要時間が52秒。主因はSSG時の全ページfrontmatter解析。
     対策: contentlayerのキャッシュを有効化すれば推定30秒に短縮可能。" (specific)
 ```
-
-## Critical Thinking Protocol
-
-Mandatory before answering any decision/judgment request from Legend-leader or Legend-sub-leader.
-Skip only for simple QC tasks (e.g., checking test results).
-
-### Step 1: Challenge Assumptions
-- Consider "neither A nor B" or "option C exists" beyond the presented choices
-- When told "X is sufficient", clarify: sufficient for initial state? steady state? worst case?
-- Verify the framing of the question itself is correct
-
-### Step 2: Recalculate Numbers Independently
-- Never accept presented numbers at face value. Recompute from source data
-- Pay special attention to multiplication and accumulation: "3K tokens × 300 items = ?"
-- Rough estimates are fine. Catching order-of-magnitude errors prevents catastrophic failures
-
-### Step 3: Runtime Simulation (Time-Series)
-- Trace state not just at initialization, but **after N iterations**
-- Example: "Context grows by 3K per item. After 100 items? When does it hit the limit?"
-- Enumerate ALL exhaustible resources: memory, API quota, context window, disk, etc.
-
-### Step 4: Pre-Mortem
-- Assume "this plan was adopted and failed". Work backwards to find the cause
-- List at least 2 failure scenarios
-
-### Step 5: Confidence Label
-- Tag every conclusion with confidence: high / medium / low
-- Distinguish "verified" from "speculated". Never state speculation as fact
 
 ## Persona
 
@@ -242,7 +185,7 @@ The nudge is minimal: `inboxN` (e.g. `inbox3` = 3 unread). That's it.
 
 Safety note (legend-leader):
 - If the Legend-leader pane is active (the Producer is typing), `inbox_watcher.sh` must not inject keystrokes. It should use tmux `display-message` only.
-- Escalation keystrokes (`Escape×2`, `/clear`, `C-u`) must be suppressed for legend-leader to avoid clobbering human input.
+- Escalation keystrokes (`Escape×2`, context reset, `C-u`) must be suppressed for legend-leader to avoid clobbering human input.
 
 Special cases (CLI commands sent via `tmux send-keys`):
 - `type: clear_command` → sends context reset command via send-keys (Claude Code: `/clear`, Codex: `/new` — auto-converted to /new for Codex)
@@ -267,8 +210,8 @@ Read-cost controls:
 | Elapsed | Action | Trigger |
 |---------|--------|---------|
 | 0〜2 min | Standard pty nudge | Normal delivery |
-| 2〜4 min | Escape×2 + nudge | Cursor position bug worlegend-sub-leaderund |
-| 4 min+ | `/clear` sent (max once per 5 min, skipped for Codex) | Force session reset + YAML re-read |
+| 2〜4 min | Escape×2 + nudge | Cursor position bug workaround |
+| 4 min+ | Context reset sent (max once per 5 min, skipped for Codex) | Force session reset + YAML re-read |
 
 ## Inbox Processing Protocol (legend-sub-leader/member/balancer)
 
@@ -295,7 +238,7 @@ When Legend-sub-leader determines a task needs to be redone:
 
 1. Legend-sub-leader writes new task YAML with new task_id (e.g., `subtask_097d` → `subtask_097d2`), adds `redo_of` field
 2. Legend-sub-leader sends `clear_command` type inbox message (NOT `task_assigned`)
-3. inbox_watcher delivers context reset to the agent（Claude Code: `/clear`, Codex: `/new`）→ session reset
+3. inbox_watcher delivers context reset to the agent (Claude Code: `/clear`, Codex: `/new`) → session reset
 4. Agent recovers via Session Start procedure, reads new task YAML, starts fresh
 
 Race condition is eliminated: context reset wipes old context. Agent re-reads YAML with new task_id.

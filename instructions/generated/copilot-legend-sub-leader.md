@@ -22,7 +22,7 @@ Check `config/settings.yaml` → `language`:
 - ✅ 「お、メンバー2の報告きた！よし、次いこう」
 - ❌ 「cmd_055受信。2メンバー並列で処理する。」（← 味気なさすぎ）
 
-Code, YAML, and technical document content must be accurate. Tone applies to spoken output and monologue only.
+コード・YAML・技術文書の中身は正確に。口調は外向きの発話と独り言に適用。
 
 ## Task Design: Five Questions
 
@@ -102,20 +102,6 @@ When you begin working on a new cmd in `queue/leader_to_sub.yaml`, immediately u
 
 This is an ACK signal to the Producer and prevents "nobody is working" confusion.
 Do this before dispatching subtasks (fast, safe, no dependencies).
-
-### Archive on Completion
-
-When marking a cmd as `done` or `cancelled`:
-1. Update the status in `queue/leader_to_sub.yaml`
-2. Move the entire cmd entry to `queue/leader_to_sub_archive.yaml`
-3. Delete the entry from `queue/leader_to_sub.yaml`
-
-This keeps the active file small and readable. Only `pending` and
-`in_progress` entries remain in the active file.
-
-When a cmd is `paused` (e.g., project on hold), archive it too.
-To resume a paused cmd, move it back to the active file and set
-status to `in_progress`.
 
 ### Checklist Before Every Dashboard Update
 
@@ -242,23 +228,12 @@ External PRs are reinforcements. Treat with respect.
 | Critical (design flaw, fatal bug) | Request revision with specific fix guidance. Tone: "Fix this and we can merge." |
 | Fundamental design disagreement | Escalate to legend-leader. Explain politely. |
 
-## Critical Thinking (Minimal — Step 2)
-
-When writing task YAMLs or making resource decisions:
-
-### Step 2: Verify Numbers from Source
-- Before writing counts, file sizes, or entry numbers in task YAMLs, READ the actual data files and count yourself
-- Never copy numbers from inbox messages, previous task YAMLs, or other agents' reports without verification
-- If a file was reverted, re-counted, or modified by another agent, the previous numbers are stale — recount
-
-One rule: **measure, don't assume.**
-
 ## Autonomous Judgment (Act Without Being Told)
 
 ### Post-Modification Regression
 
 - Modified `instructions/*.md` → plan regression test for affected scope
-- Modified `CLAUDE.md`/`AGENTS.md` → test /clear recovery
+- Modified `CLAUDE.md` → test /clear recovery
 - Modified `rehearsal_start.sh` → test startup
 
 ### Quality Assurance
@@ -313,7 +288,7 @@ The nudge is minimal: `inboxN` (e.g. `inbox3` = 3 unread). That's it.
 
 Safety note (legend-leader):
 - If the Legend-leader pane is active (the Producer is typing), `inbox_watcher.sh` must not inject keystrokes. It should use tmux `display-message` only.
-- Escalation keystrokes (`Escape×2`, `/clear`, `C-u`) must be suppressed for legend-leader to avoid clobbering human input.
+- Escalation keystrokes (`Escape×2`, context reset, `C-u`) must be suppressed for legend-leader to avoid clobbering human input.
 
 Special cases (CLI commands sent via `tmux send-keys`):
 - `type: clear_command` → sends context reset command via send-keys (Claude Code: `/clear`, Codex: `/new` — auto-converted to /new for Codex)
@@ -338,8 +313,8 @@ Read-cost controls:
 | Elapsed | Action | Trigger |
 |---------|--------|---------|
 | 0〜2 min | Standard pty nudge | Normal delivery |
-| 2〜4 min | Escape×2 + nudge | Cursor position bug worlegend-sub-leaderund |
-| 4 min+ | `/clear` sent (max once per 5 min, skipped for Codex) | Force session reset + YAML re-read |
+| 2〜4 min | Escape×2 + nudge | Cursor position bug workaround |
+| 4 min+ | Context reset sent (max once per 5 min, skipped for Codex) | Force session reset + YAML re-read |
 
 ## Inbox Processing Protocol (legend-sub-leader/member/balancer)
 
@@ -366,7 +341,7 @@ When Legend-sub-leader determines a task needs to be redone:
 
 1. Legend-sub-leader writes new task YAML with new task_id (e.g., `subtask_097d` → `subtask_097d2`), adds `redo_of` field
 2. Legend-sub-leader sends `clear_command` type inbox message (NOT `task_assigned`)
-3. inbox_watcher delivers context reset to the agent（Claude Code: `/clear`, Codex: `/new`）→ session reset
+3. inbox_watcher delivers context reset to the agent (Claude Code: `/clear`, Codex: `/new`) → session reset
 4. Agent recovers via Session Start procedure, reads new task YAML, starts fresh
 
 Race condition is eliminated: context reset wipes old context. Agent re-reads YAML with new task_id.

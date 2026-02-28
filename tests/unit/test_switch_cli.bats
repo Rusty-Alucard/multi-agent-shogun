@@ -124,7 +124,7 @@ load_resolve_pane() {
 # settings.yaml 更新テスト（Python部分）
 # =============================================================================
 
-@test "update_settings: type変更でYAMLが正しく更新される" {
+@test "update_settings: type change updates YAML correctly" {
     # テスト用settings
     cp "${TEST_TMP}/settings.yaml" "${TEST_TMP}/settings_update.yaml"
 
@@ -154,7 +154,7 @@ PYEOF
     [ "$result" = "gpt-5.3-codex-spark" ]
 }
 
-@test "update_settings: model変更後にbuild_cli_commandが反映" {
+@test "update_settings: build_cli_command reflects model change" {
     cp "${TEST_TMP}/settings.yaml" "${TEST_TMP}/settings_update2.yaml"
 
     "${PROJECT_ROOT}/.venv/bin/python3" << PYEOF
@@ -178,7 +178,7 @@ PYEOF
     [[ "$result" == *"--dangerously-skip-permissions"* ]]
 }
 
-@test "update_settings: thinking:false後のbuild_cli_commandにMAX_THINKING_TOKENS=0" {
+@test "update_settings: build_cli_command adds MAX_THINKING_TOKENS=0 after thinking:false" {
     cp "${TEST_TMP}/settings.yaml" "${TEST_TMP}/settings_update3.yaml"
 
     "${PROJECT_ROOT}/.venv/bin/python3" << PYEOF
@@ -205,25 +205,25 @@ PYEOF
 # switch_cli.sh 引数パーステスト（--help, バリデーション）
 # =============================================================================
 
-@test "switch_cli.sh --help → usage表示 + exit 1" {
+@test "switch_cli.sh --help → shows usage + exit 1" {
     run bash "${PROJECT_ROOT}/scripts/switch_cli.sh" --help
     [ "$status" -eq 1 ]
     [[ "$output" == *"Usage"* ]]
 }
 
-@test "switch_cli.sh -h → usage表示 + exit 1" {
+@test "switch_cli.sh -h → shows usage + exit 1" {
     run bash "${PROJECT_ROOT}/scripts/switch_cli.sh" -h
     [ "$status" -eq 1 ]
     [[ "$output" == *"Usage"* ]]
 }
 
-@test "switch_cli.sh 引数なし → usage表示 + exit 1" {
+@test "switch_cli.sh no args → shows usage + exit 1" {
     run bash "${PROJECT_ROOT}/scripts/switch_cli.sh"
     [ "$status" -eq 1 ]
     [[ "$output" == *"Usage"* ]]
 }
 
-@test "switch_cli.sh 不正type → エラー" {
+@test "switch_cli.sh invalid type → error" {
     run bash "${PROJECT_ROOT}/scripts/switch_cli.sh" member1 --type invalid_cli
     [ "$status" -ne 0 ]
 }
@@ -232,7 +232,7 @@ PYEOF
 # get_model_display_name 統合テスト（switch_cli.sh が依存する表示名）
 # =============================================================================
 
-@test "display_name: 切替前後で表示名が正しく変わる" {
+@test "display_name: display name changes correctly on switch" {
     # 元: Sonnet+T
     result=$(get_model_display_name "member1")
     [ "$result" = "Sonnet+T" ]
@@ -254,7 +254,7 @@ YAML
     [ "$result" = "Opus+T" ]
 }
 
-@test "display_name: Codex → Claude切替で表示名更新" {
+@test "display_name: Codex → Claude display name updates on switch" {
     # member3はCodex Spark
     result=$(get_model_display_name "member3")
     [ "$result" = "Spark" ]
@@ -276,7 +276,7 @@ YAML
     [ "$result" = "Sonnet+T" ]
 }
 
-@test "display_name: thinking:false で +T が消える" {
+@test "display_name: +T removed on thinking:false" {
     # member2は thinking:false
     result=$(get_model_display_name "member2")
     [ "$result" = "Sonnet" ]

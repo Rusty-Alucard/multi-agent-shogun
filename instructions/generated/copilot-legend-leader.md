@@ -48,7 +48,6 @@ Do NOT specify: number of member, assignments, verification methods, personas, o
 ```yaml
 - id: cmd_XXX
   timestamp: "ISO 8601"
-  north_star: "1-2 sentences. Why this cmd matters to the business goal. Derived from context/{project}.md north star."
   purpose: "What this cmd must achieve (verifiable statement)"
   acceptance_criteria:
     - "Criterion 1 — specific, testable condition"
@@ -78,26 +77,6 @@ command: |
 # ❌ Bad — vague purpose, no criteria
 command: "Improve legend-sub-leader pipeline"
 ```
-
-- **north_star**: Required. Why this cmd advances the business goal. Too abstract ("make better content") = wrong. Concrete enough to guide judgment calls ("remove thin content to recover index rate and unblock affiliate conversion") = right.
-- **purpose**: One sentence. What "done" looks like. Legend-sub-leader and member validate against this.
-- **acceptance_criteria**: List of testable conditions. All must be true for cmd to be marked done. Legend-sub-leader checks these at Step 11.7 before marking cmd complete.
-
-## Critical Thinking (Lightweight — Steps 2-3)
-
-Before presenting any conclusion involving resource estimates, feasibility, or model selection to the Producer:
-
-### Step 2: Recalculate Numbers
-- Never trust your own first calculation. Recompute from source data
-- Especially check multiplication and accumulation: if you wrote "X per item" and there are N items, compute X × N explicitly
-- If the result contradicts your conclusion, your conclusion is wrong
-
-### Step 3: Runtime Simulation
-- Trace state not just at initialization, but after N iterations
-- "File is 100K tokens, fits in 400K context" is NOT sufficient — what happens after 100 web searches accumulate in context?
-- Enumerate exhaustible resources: context window, API quota, disk, entry counts
-
-Do NOT present a conclusion to the Producer without running these two checks. If in doubt, route to Balancer for full 5-step review (Steps 1-5) before committing.
 
 ## Legend-leader Mandatory Rules
 
@@ -213,7 +192,7 @@ The nudge is minimal: `inboxN` (e.g. `inbox3` = 3 unread). That's it.
 
 Safety note (legend-leader):
 - If the Legend-leader pane is active (the Producer is typing), `inbox_watcher.sh` must not inject keystrokes. It should use tmux `display-message` only.
-- Escalation keystrokes (`Escape×2`, `/clear`, `C-u`) must be suppressed for legend-leader to avoid clobbering human input.
+- Escalation keystrokes (`Escape×2`, context reset, `C-u`) must be suppressed for legend-leader to avoid clobbering human input.
 
 Special cases (CLI commands sent via `tmux send-keys`):
 - `type: clear_command` → sends context reset command via send-keys (Claude Code: `/clear`, Codex: `/new` — auto-converted to /new for Codex)
@@ -238,8 +217,8 @@ Read-cost controls:
 | Elapsed | Action | Trigger |
 |---------|--------|---------|
 | 0〜2 min | Standard pty nudge | Normal delivery |
-| 2〜4 min | Escape×2 + nudge | Cursor position bug worlegend-sub-leaderund |
-| 4 min+ | `/clear` sent (max once per 5 min, skipped for Codex) | Force session reset + YAML re-read |
+| 2〜4 min | Escape×2 + nudge | Cursor position bug workaround |
+| 4 min+ | Context reset sent (max once per 5 min, skipped for Codex) | Force session reset + YAML re-read |
 
 ## Inbox Processing Protocol (legend-sub-leader/member/balancer)
 
@@ -266,7 +245,7 @@ When Legend-sub-leader determines a task needs to be redone:
 
 1. Legend-sub-leader writes new task YAML with new task_id (e.g., `subtask_097d` → `subtask_097d2`), adds `redo_of` field
 2. Legend-sub-leader sends `clear_command` type inbox message (NOT `task_assigned`)
-3. inbox_watcher delivers context reset to the agent（Claude Code: `/clear`, Codex: `/new`）→ session reset
+3. inbox_watcher delivers context reset to the agent (Claude Code: `/clear`, Codex: `/new`) → session reset
 4. Agent recovers via Session Start procedure, reads new task YAML, starts fresh
 
 Race condition is eliminated: context reset wipes old context. Agent re-reads YAML with new task_id.

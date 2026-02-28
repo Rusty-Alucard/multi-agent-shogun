@@ -33,12 +33,17 @@ context/
 - **よくある落とし穴**: 過去の失敗パターンと回避策
 - **参考情報源**: 信頼できるソース
 
+### domain: フィールドの付与責務
+- **Legend-leader（かなこ）**: cmdに `project:` を指定する。`domain:` は指定しない
+- **Legend-sub-leader（しおりん）**: タスク分解時に、サブタスクごとに適切な `domain:` を判定して付与する
+- 1つのcmdが複数ドメインにまたがる場合、サブタスクごとに異なる `domain:` を振り分ける
+
 ### タスクYAMLでの指定例
 ```yaml
 task:
   task_id: subtask_010a
-  project: rpo                    # → context/rpo.md
-  domain: recruitment-consulting  # → context/domains/recruitment-consulting.md
+  project: rpo                    # → context/rpo.md（Legend-leaderが指定）
+  domain: recruitment-consulting  # → context/domains/recruitment-consulting.md（Legend-sub-leaderが付与）
   description: |
     RPO向けスカウト媒体の比較分析を行え。
 ```

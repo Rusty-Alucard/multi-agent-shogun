@@ -12,6 +12,35 @@
 context/
   README.md           ← このファイル
   {project_id}.md     ← プロジェクト固有のコンテキスト
+  domains/            ← ドメイン専門知識（プロジェクト横断）
+    recruitment-consulting.md  ← 採用コンサル（プロセス設計、媒体選定、RPO）
+    hrbp-coe.md                ← HRBP/CoE（組織標準、制度設計、評価制度）
+    employer-branding.md       ← 採用広報・技術広報（プレゼンス向上）
+    budget-finops.md           ← 管理会計・Budget Planning・FP&A
+    datamart-dashboard.md      ← datamart設計、BI/可視化、経営ダッシュボード
+```
+
+## ドメインコンテキストの使い方
+
+タスクYAMLに `domain:` フィールドがある場合、`context/domains/{domain}.md` を読み込んでから作業を開始する。
+`project:` と併用可能。両方ある場合は両方読む。
+
+### ドメインファイルの構成
+各ドメインファイルには以下のセクションが含まれる:
+- **専門用語集**: そのドメインの用語・略語の定義
+- **フレームワーク**: 使うべき分析手法・テンプレート
+- **品質基準**: そのドメインでの「良いアウトプット」の定義
+- **よくある落とし穴**: 過去の失敗パターンと回避策
+- **参考情報源**: 信頼できるソース
+
+### タスクYAMLでの指定例
+```yaml
+task:
+  task_id: subtask_010a
+  project: rpo                    # → context/rpo.md
+  domain: recruitment-consulting  # → context/domains/recruitment-consulting.md
+  description: |
+    RPO向けスカウト媒体の比較分析を行え。
 ```
 
 ## 使い方

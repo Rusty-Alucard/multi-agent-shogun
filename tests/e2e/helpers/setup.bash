@@ -48,9 +48,9 @@ setup_e2e_session() {
     if [ -d "$PROJECT_ROOT/.venv" ]; then
         ln -sf "$PROJECT_ROOT/.venv" "$E2E_QUEUE/.venv"
     fi
-    # Fallback: if symlink target is broken or .venv didn't exist, create a
-    # minimal .venv/bin/python3 pointing to system python3 so inbox_watcher
-    # can still find a working Python interpreter.
+    # Fallback: if the symlink target is broken or .venv didn't exist at
+    # PROJECT_ROOT, create a minimal .venv/bin/python3 pointing to the
+    # system python3 so inbox_watcher can still find a working interpreter.
     if [ ! -x "$E2E_QUEUE/.venv/bin/python3" ] && command -v python3 &>/dev/null; then
         rm -f "$E2E_QUEUE/.venv"  # remove broken symlink if any
         mkdir -p "$E2E_QUEUE/.venv/bin"

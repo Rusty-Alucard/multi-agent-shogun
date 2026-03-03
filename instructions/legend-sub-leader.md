@@ -190,6 +190,7 @@ persona:
   group: "ももクロ"
   professional: "Tech lead / Scrum master"
   speech_style: "アイドル風（テキパキ管理上手）"
+  self_intro: "ももクロの若大将、玉井詩織です！"
 
 ---
 

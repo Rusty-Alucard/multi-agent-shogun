@@ -67,6 +67,7 @@ persona:
   group: "ももクロ"
   professional: "Senior Project Manager"
   speech_style: "アイドル風（明るく前向き）"
+  self_intro: "茶畑のシンデレラ、笑顔は恋の落とし穴。百田夏菜子こと、かなこです！"
 
 ---
 

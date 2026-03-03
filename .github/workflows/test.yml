@@ -230,7 +230,7 @@ jobs:
           E2E_ESCALATE_PHASE2: "20"
           E2E_INOTIFY_TIMEOUT: "5"
         run: |
-          bats tests/e2e/ --timing --jobs 1 || {
+          bats tests/e2e/ --timing --jobs 4 || {
             echo "::error::E2E tests failed for ${{ matrix.pattern.name }}"
             # Dump tmux panes for debugging
             for session in $(tmux list-sessions -F '#{session_name}' 2>/dev/null); do

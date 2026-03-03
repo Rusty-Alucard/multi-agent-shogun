@@ -87,7 +87,7 @@ setup_e2e_session() {
     done
 
     # Wait for mock CLIs to start up
-    sleep 2
+    sleep 0.5
 }
 
 # ─── teardown_e2e_session ───

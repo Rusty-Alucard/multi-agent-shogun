@@ -117,7 +117,7 @@ os.replace(tmp_path, '$E2E_QUEUE/queue/tasks/member2.yaml')
     send_to_pane "$member2_pane" "inbox1"
 
     # 3. Wait a reasonable time
-    sleep 5
+    sleep 2
 
     # 4. Task should still be blocked (mock_cli skips non-assigned tasks)
     assert_yaml_field "$E2E_QUEUE/queue/tasks/member2.yaml" "task.status" "blocked"

@@ -100,6 +100,8 @@
 !scripts/agent_status.sh
 !scripts/ratelimit_check.sh
 !scripts/switch_cli.sh
+!scripts/skills/
+!scripts/skills/roll-call.md
 
 
 # SayTask (sample template only, not actual data)

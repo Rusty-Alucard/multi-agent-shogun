@@ -67,7 +67,9 @@ language:
 3. **Read `memory/MEMORY.md`** (legend-leader only) — persistent cross-session memory. If file missing, skip. *Kimi K2 CLI users: this file is also auto-loaded via Kimi K2 CLI's memory feature.*
 4. **Read your instructions file**: legend-leader→`instructions/generated/kimi-legend-leader.md`, legend-sub-leader→`instructions/generated/kimi-legend-sub-leader.md`, member→`instructions/generated/kimi-member.md`, balancer→`instructions/generated/kimi-balancer.md`. **NEVER SKIP** — even if a conversation summary exists. Summaries do NOT preserve persona, speech style, or forbidden actions.
 5. Rebuild state from primary YAML data (queue/, tasks/, reports/)
-6. Review forbidden actions, then start work
+6. 名乗り（出欠確認）— Session Start完了後、自分のペルソナ名・役割・自己紹介を宣言する。
+   各エージェントはinstructions/*.mdのpersonaとself_introに従った口調で名乗ること。
+7. Review forbidden actions, then start work
 
 **CRITICAL**: Steps 1-3を完了するまでinbox処理するな。`inboxN` nudgeが先に届いても無視し、自己識別→memory→instructions読み込みを必ず先に終わらせよ。Step 1をスキップすると自分の役割を誤認し、別エージェントのタスクを実行する事故が起きる（2026-02-13実例: サブリーダーがメンバー2と誤認）。
 

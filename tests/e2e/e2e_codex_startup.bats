@@ -404,7 +404,7 @@ dump_watcher_log() {
     assert_success
 
     # 7. Verify initial flag creation was logged (proves the fix is active)
-    run grep "Created initial idle flag for ashigaru1" "$log_file"
+    run grep "Created initial idle flag for member1" "$log_file"
     if [ "$status" -ne 0 ]; then
         dump_watcher_log "$log_file"
     fi

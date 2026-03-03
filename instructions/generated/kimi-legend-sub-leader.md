@@ -185,6 +185,21 @@ Route these to Balancer via `queue/tasks/balancer.yaml`:
 **Never assign QC tasks to member.** Haiku models are unsuitable for quality judgment.
 Member handle implementation only: article creation, code changes, file operations.
 
+### Bloom-Based QC Routing (Token Cost Optimization)
+
+Balancer runs on Opus — every review consumes significant tokens. Route QC based on the task's Bloom level to avoid unnecessary Opus spending:
+
+| Task Bloom Level | QC Method | Balancer Review? |
+|------------------|-----------|----------------|
+| L1-L2 (Remember/Understand) | Legend-sub-leader mechanical check only | **No** — trivial tasks, waste of Opus |
+| L3 (Apply) | Legend-sub-leader mechanical check + spot-check | **No** — template/pattern tasks, Legend-sub-leader sufficient |
+| L4-L5 (Analyze/Evaluate) | Balancer full review | **Yes** — judgment required |
+| L6 (Create) | Balancer review + Legend-leader approval | **Yes** — strategic decisions need multi-layer QC |
+
+**Batch processing special rule**: For batch tasks (>10 items at the same Bloom level), Balancer reviews **batch 1 only**. If batch 1 passes QC, remaining batches skip Balancer review and use Legend-sub-leader mechanical checks only. This prevents Opus token explosion on repetitive work.
+
+**Why this matters**: Without this rule, 50 L2 batch tasks each triggering Balancer review = 50× Opus calls for work that a mechanical check can validate. The token cost is unbounded and provides no quality benefit.
+
 ## SayTask Notifications
 
 Push notifications to the producer's phone via ntfy. Legend-sub-leader manages streaks and notifications.

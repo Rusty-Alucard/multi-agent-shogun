@@ -36,15 +36,16 @@ except Exception:
 # Usage: wait_for_pane_text <pane_target> <pattern> [timeout_sec]
 wait_for_pane_text() {
     local pane="$1" pattern="$2" timeout="${3:-30}"
-    local elapsed=0
-    while [ "$elapsed" -lt "$timeout" ]; do
+    local max_iter=$((timeout * 5))
+    local iter=0
+    while [ "$iter" -lt "$max_iter" ]; do
         # -S - captures full scrollback (not just visible area)
         # -J joins wrapped lines so long messages don't split across capture rows
         if tmux capture-pane -t "$pane" -p -J -S - 2>/dev/null | grep -qE "$pattern"; then
             return 0
         fi
-        sleep 1
-        elapsed=$((elapsed + 1))
+        sleep 0.2
+        iter=$((iter + 1))
     done
     echo "TIMEOUT: pattern '$pattern' not found in $pane after ${timeout}s" >&2
     echo "--- Pane content (scrollback) ---" >&2
@@ -72,11 +73,12 @@ assert_inbox_unread_count() {
 # Usage: wait_for_file <file_path> [timeout_sec]
 wait_for_file() {
     local file="$1" timeout="${2:-10}"
-    local elapsed=0
-    while [ "$elapsed" -lt "$timeout" ]; do
+    local max_iter=$((timeout * 5))
+    local iter=0
+    while [ "$iter" -lt "$max_iter" ]; do
         [ -f "$file" ] && return 0
-        sleep 1
-        elapsed=$((elapsed + 1))
+        sleep 0.2
+        iter=$((iter + 1))
     done
     echo "TIMEOUT: file '$file' not created after ${timeout}s" >&2
     return 1
@@ -87,8 +89,9 @@ wait_for_file() {
 # Usage: wait_for_yaml_value <file> <dotted.key.path> <expected_value> [timeout_sec]
 wait_for_yaml_value() {
     local file="$1" field="$2" expected="$3" timeout="${4:-30}"
-    local elapsed=0
-    while [ "$elapsed" -lt "$timeout" ]; do
+    local max_iter=$((timeout * 5))
+    local iter=0
+    while [ "$iter" -lt "$max_iter" ]; do
         if [ -f "$file" ]; then
             local actual
             actual=$(python3 -c "
@@ -112,8 +115,8 @@ except:
                 return 0
             fi
         fi
-        sleep 1
-        elapsed=$((elapsed + 1))
+        sleep 0.2
+        iter=$((iter + 1))
     done
     echo "TIMEOUT: $file → $field did not reach '$expected' after ${timeout}s" >&2
     return 1

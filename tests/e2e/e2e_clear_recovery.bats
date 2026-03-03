@@ -81,7 +81,7 @@ setup() {
     send_to_pane "$member1_pane" "/clear"
 
     # 3. Wait for mock to process /clear
-    sleep 3
+    sleep 1
 
     # 4. No report should be created (no task was processed)
     [ ! -f "$E2E_QUEUE/queue/reports/member1_report.yaml" ]
@@ -103,7 +103,7 @@ setup() {
 
     # 1. Send /clear first (no task)
     send_to_pane "$member1_pane" "/clear"
-    sleep 3
+    sleep 1
 
     # 2. Now place task and send normal inbox nudge
     cp "$PROJECT_ROOT/tests/e2e/fixtures/task_member1_basic.yaml" \

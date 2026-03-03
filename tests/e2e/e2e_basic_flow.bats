@@ -108,7 +108,7 @@ setup() {
     assert_yaml_field "$E2E_QUEUE/queue/tasks/member1.yaml" "task.parent_cmd" "cmd_test_001"
 
     # 6. Wait and verify member1 received task_assigned inbox
-    sleep 3
+    sleep 1
     run assert_inbox_message_exists "$E2E_QUEUE/queue/inbox/member1.yaml" "legend-sub-leader" "task_assigned"
     assert_success
 }

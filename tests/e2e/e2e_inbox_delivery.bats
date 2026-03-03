@@ -118,7 +118,7 @@ setup() {
     send_to_pane "$member1_pane" "inbox3"
 
     # 4. Wait for processing
-    sleep 5
+    sleep 2
 
     # 5. All messages should be read
     run assert_inbox_unread_count "$E2E_QUEUE/queue/inbox/member1.yaml" 0

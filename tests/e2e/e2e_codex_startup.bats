@@ -393,32 +393,9 @@ dump_watcher_log() {
         > "$log_file" 2>&1 &
     watcher_pid=$!
 
-    # 6. Verify that inbox_watcher created the initial idle flag (check log, not file —
-    #    the flag is transient: created at startup, then deleted when nudge is sent)
-    sleep 3
-    local attempt
-    for attempt in 1 2 3; do
-        if grep -q "Created initial idle flag for member1" "$log_file" 2>/dev/null; then
-            break
-        fi
-        sleep 2
-    done
-    if ! grep -q "Created initial idle flag for member1" "$log_file" 2>/dev/null; then
-        echo "FAIL: inbox_watcher did not create initial idle flag" >&2
-        dump_watcher_log "$log_file"
-        stop_inbox_watcher "$watcher_pid"
-        rm -rf "$flag_dir"
-        return 1
-    fi
-
-    # 7. Verify initial flag creation logged (redundant with step 6 but kept for assert_success)
-    run grep "Created initial idle flag for member1" "$log_file"
-    if [ "$status" -ne 0 ]; then
-        dump_watcher_log "$log_file"
-    fi
-    assert_success
-
-    # 8. Wait for task to complete (proves nudge was delivered)
+    # 6. Wait for task to complete (proves initial flag + nudge chain worked)
+    #    The initial idle flag is created, then consumed by context-reset→nudge,
+    #    so we verify via log + task completion rather than flag file existence.
     run wait_for_yaml_value "$E2E_QUEUE/queue/tasks/member1.yaml" "task.status" "done" 45
     if [ "$status" -ne 0 ]; then
         dump_pane_for_debug "$member1_pane" "member1-claude-F"
@@ -426,7 +403,14 @@ dump_watcher_log() {
     fi
     assert_success
 
-    # 9. Verify NO "agent is busy" log for this agent
+    # 7. Verify initial flag creation was logged (proves the fix is active)
+    run grep "Created initial idle flag for member1" "$log_file"
+    if [ "$status" -ne 0 ]; then
+        dump_watcher_log "$log_file"
+    fi
+    assert_success
+
+    # 8. Verify NO "agent is busy" log for this agent
     #    (without the fix, this would show repeated "busy" messages)
     run grep "unread for member1 but agent is busy (claude)" "$log_file"
     assert_failure

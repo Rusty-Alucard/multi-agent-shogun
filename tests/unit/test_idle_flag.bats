@@ -5,7 +5,7 @@
 #
 # テスト構成:
 #   T-001: unread=0時にフラグファイルが作成される (stop_hook exit 0後)
-#   T-002: unread>0時にフラグファイルが削除される (stop_hook block後)
+#   T-002: unread>0時にフラグファイルが保持される (デッドロック防止)
 #   T-003: agent_is_busy() フラグなし時にtrue (return 0) — claude CLI
 #   T-004: agent_is_busy() フラグあり時にfalse (return 1) — claude CLI
 #   T-005: agent_is_busy() 非Claude CLI時にpane解析フォールバック
@@ -134,9 +134,9 @@ YAML
     [ -f "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent" ]
 }
 
-# ─── T-002: unread>0時にフラグ削除 ───
+# ─── T-002: unread>0時にフラグ保持（デッドロック防止） ───
 
-@test "T-002: stop_hook removes idle flag when unread>0" {
+@test "T-002: stop_hook preserves idle flag when unread>0" {
     # Pre-create the flag (agent was idle)
     touch "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent"
 
@@ -153,8 +153,10 @@ YAML
 
     run_hook '{"stop_hook_active": false, "last_assistant_message": ""}'
     # Status is non-zero (blocked) — that's expected for unread
-    # Flag should be removed (agent is busy processing)
-    [ ! -f "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent" ]
+    # Flag should be PRESERVED (not removed) to prevent deadlock.
+    # The watcher will see the agent as idle and send a nudge.
+    # See stop_hook_inbox.sh lines 104-113 for rationale.
+    [ -f "$IDLE_FLAG_DIR/shogun_idle_test_idle_agent" ]
 }
 
 # ─── T-003: agent_is_busy() フラグなし時にtrue (busy) ───
